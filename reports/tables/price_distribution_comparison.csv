@@ -1,0 +1,4 @@
+Dataset,Count,Mean,Median,Skewness
+Raw prices,1067371,4.649,2.1,-69.165
+Positive prices,1061164,4.826,2.1,173.952
+Positive prices <= P99,1050555,3.179,2.1,2.017

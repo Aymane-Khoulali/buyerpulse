@@ -1,0 +1,2 @@
+Customers,CustomerInvoiceAssociations,MeanFrequency,MedianFrequency,P90Frequency,P99Frequency,MaxFrequency,SinglePurchaseCustomers,RepeatPurchaseCustomers,RepeatPurchaseSharePct,Top10PctInvoiceShare
+5878,36969,6.289,3.0,13.0,46.0,398,1623,4255,72.39,46.98
