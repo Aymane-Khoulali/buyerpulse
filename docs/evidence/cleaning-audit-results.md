@@ -64,3 +64,54 @@ Source: src/cleaning.py
 Tests: tests/test_cleaning.py
 
 Status: Validated locally; pending joint PR review.
+
+
+## Full Cleaning Pipeline Validation
+
+The complete cleaning pipeline was validated against
+the original UCI Online Retail II dataset.
+
+### Execution Order
+
+1. Load both original Excel worksheets.
+2. Remove the verified December 2010 cross-year overlap.
+3. Calculate cleaning audit statistics.
+4. Filter qualifying paid purchase lines.
+
+### Verified Results
+
+| Stage | Transaction Rows |
+|---|---:|
+| Original dataset | 1,067,371 |
+| Cross-year overlap removed | 22,523 |
+| Remaining after overlap removal | 1,044,848 |
+| Invalid purchase lines excluded | 253,803 |
+| Final valid paid purchase lines | 791,045 |
+
+### Validation Checks
+
+- Cross-year overlap count: PASSED
+- Final valid purchase count: PASSED
+- Audit count reconciliation: PASSED
+- Complete pipeline integration test: PASSED
+- Cleaning unit and integration tests: 20 PASSED
+
+### Implementation
+
+The complete pipeline uses:
+
+- `remove_cross_year_overlap()`
+- `calculate_cleaning_audit()`
+- `filter_valid_purchases()`
+
+All processing was performed in memory.
+
+The original Excel workbook was not modified.
+
+### Review Status
+
+Implementation validated locally.
+
+Cleaning decisions and compatibility with the
+prediction methodology remain subject to joint
+review before merging into main.

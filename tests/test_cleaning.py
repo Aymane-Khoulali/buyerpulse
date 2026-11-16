@@ -7,6 +7,7 @@ from src.cleaning import (
     identify_valid_purchases,
     calculate_cleaning_audit,
     remove_cross_year_overlap,
+    filter_valid_purchases,
 )
 
 
@@ -328,3 +329,67 @@ def test_no_overlap_rows():
     assert audit["original_rows"] == 2
     assert audit["cross_year_overlap_removed"] == 0
     assert audit["rows_after_overlap_removal"] == 2
+
+
+def test_filter_valid_purchases():
+    """Filtering retains only valid paid lines without modifying input."""
+    df = pd.DataFrame({
+        "Invoice": ["50001", "C50002", "50003", "50004"],
+        "Customer ID": [12345, 12345, 12346, 12347],
+        "Quantity": [2, -1, 1, 3],
+        "Price": [10.0, 10.0, 0.0, 15.0],
+    })
+
+    original = df.copy(deep=True)
+
+    cleaned = filter_valid_purchases(df)
+
+    assert cleaned["Invoice"].tolist() == ["50001", "50004"]
+    assert len(cleaned) == 2
+
+    pd.testing.assert_frame_equal(df, original)
+
+
+def test_complete_cleaning_pipeline():
+    """Overlap removal and purchase filtering work together."""
+
+    first = pd.DataFrame({
+        "Invoice": ["A1", "A2"],
+        "InvoiceDate": pd.to_datetime([
+            "2010-12-01",
+            "2010-12-05",
+        ]),
+        "Customer ID": [12345, 12346],
+        "Quantity": [2, 1],
+        "Price": [10.0, 15.0],
+    })
+
+    second = pd.DataFrame({
+        "Invoice": ["A1", "B1", "B2", "B3"],
+        "InvoiceDate": pd.to_datetime([
+            "2010-12-01",
+            "2011-01-10",
+            "2011-01-11",
+            "2011-01-12",
+        ]),
+        "Customer ID": [12345, 12347, None, 12348],
+        "Quantity": [2, 3, 1, 1],
+        "Price": [10.0, 20.0, 5.0, 0.0],
+    })
+
+    combined, overlap_audit = remove_cross_year_overlap(
+        first, second
+    )
+
+    purchase_audit = calculate_cleaning_audit(combined)
+    cleaned = filter_valid_purchases(combined)
+
+    assert overlap_audit["original_rows"] == 6
+    assert overlap_audit["cross_year_overlap_removed"] == 1
+    assert len(combined) == 5
+
+    assert purchase_audit["valid_purchase_rows"] == 3
+    assert purchase_audit["invalid_rows"] == 2
+
+    assert len(cleaned) == 3
+    assert cleaned["Invoice"].tolist() == ["A1", "A2", "B1"]

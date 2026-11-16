@@ -92,3 +92,17 @@ def remove_cross_year_overlap(
         == audit["rows_after_overlap_removal"]
     )
     return combined, audit
+
+
+def filter_valid_purchases(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Return only qualifying paid purchase lines.
+
+    The original input DataFrame is not modified.
+    The original column structure is preserved.
+    """
+    valid_mask = identify_valid_purchases(df)
+
+    cleaned = df.loc[valid_mask].copy()
+
+    return cleaned
