@@ -1,4 +1,3 @@
-
 """Unit tests for BuyerPulse data cleaning."""
 
 import pandas as pd
@@ -393,3 +392,91 @@ def test_complete_cleaning_pipeline():
 
     assert len(cleaned) == 3
     assert cleaned["Invoice"].tolist() == ["A1", "A2", "B1"]
+
+
+def test_bank_charge_only_invoice_is_excluded():
+    """An invoice containing only bank charges is not a purchase."""
+    df = pd.DataFrame({
+        "Invoice": ["80001", "80001"],
+        "StockCode": ["BANK CHARGES", "BANK CHARGES"],
+        "Customer ID": [12345, 12345],
+        "Quantity": [1, 1],
+        "Price": [12.0, 8.0],
+    })
+
+    assert identify_valid_purchases(df).tolist() == [False, False]
+    assert filter_valid_purchases(df).empty
+
+    audit = calculate_cleaning_audit(df)
+    assert audit["bank_charge_rows"] == 2
+    assert audit["excluded_bank_charge_rows"] == 2
+    assert audit["valid_purchase_rows"] == 0
+    assert audit["invalid_rows"] == 2
+
+
+def test_mixed_invoice_excludes_only_bank_charge_line():
+    """Keep genuine paid items from an invoice containing bank charges."""
+    df = pd.DataFrame({
+        "Invoice": ["80002", "80002", "80002"],
+        "StockCode": ["SKU001", "BANK CHARGES", "SKU002"],
+        "Customer ID": [12345, 12345, 12345],
+        "Quantity": [2, 1, 1],
+        "Price": [15.0, 3.0, 7.0],
+    })
+
+    assert identify_valid_purchases(df).tolist() == [True, False, True]
+    assert filter_valid_purchases(df)["StockCode"].tolist() == [
+        "SKU001", "SKU002"
+    ]
+
+    audit = calculate_cleaning_audit(df)
+    assert audit["excluded_bank_charge_rows"] == 1
+    assert audit["valid_purchase_rows"] == 2
+    assert audit["invalid_rows"] == 1
+
+
+def test_bank_charge_code_is_normalized():
+    """Case and surrounding whitespace do not bypass the exclusion."""
+    df = pd.DataFrame({
+        "Invoice": ["80003", "80004", "80005"],
+        "StockCode": [" bank charges ", "BaNk ChArGeS", "SKU001"],
+        "Customer ID": [12345, 12345, 12345],
+        "Quantity": [1, 1, 1],
+        "Price": [5.0, 5.0, 5.0],
+    })
+
+    assert identify_valid_purchases(df).tolist() == [False, False, True]
+    audit = calculate_cleaning_audit(df)
+    assert audit["bank_charge_rows"] == 2
+    assert audit["excluded_bank_charge_rows"] == 2
+
+
+def test_bank_charge_audit_avoids_double_counting():
+    """Only otherwise valid bank charges count as newly excluded."""
+    df = pd.DataFrame({
+        "Invoice": ["80006", "C80007", "80008", "80009"],
+        "StockCode": ["BANK CHARGES"] * 4,
+        "Customer ID": [12345, 12345, None, 12345],
+        "Quantity": [1, 1, 1, 1],
+        "Price": [4.0, 4.0, 4.0, 0.0],
+    })
+
+    audit = calculate_cleaning_audit(df)
+    assert audit["bank_charge_rows"] == 4
+    assert audit["excluded_bank_charge_rows"] == 1
+    assert audit["invalid_rows"] == 4
+    assert audit["valid_purchase_rows"] == 0
+
+
+def test_manual_m_entry_remains_eligible():
+    """M-coded manual entries remain in the baseline purchase policy."""
+    df = pd.DataFrame({
+        "Invoice": ["80010", "80011"],
+        "StockCode": ["M", "BANK CHARGES"],
+        "Customer ID": [12345, 12345],
+        "Quantity": [1, 1],
+        "Price": [20.0, 2.0],
+    })
+
+    assert identify_valid_purchases(df).tolist() == [True, False]
+    assert filter_valid_purchases(df)["StockCode"].tolist() == ["M"]
