@@ -239,6 +239,7 @@ __marimo__/
 
 # Local experiment outputs
 /reports/figures/*
+!/reports/figures/eda/
 !/reports/figures/.gitkeep
 
 # Jupyter checkpoints
@@ -246,3 +247,6 @@ __marimo__/
 
 # Local EDA notebook backups
 notebooks/*.backup.ipynb
+# Local notebook recovery copies
+notebooks/*.safety.ipynb
+notebooks/*.phase3_safety.ipynb
