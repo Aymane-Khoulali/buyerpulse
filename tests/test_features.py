@@ -45,7 +45,7 @@ def make_snapshots(customers, dates):
 
 
 # -------------------------------------------------
-# PURCHASE-EVENT AGGREGATION — EXISTING TESTS
+# PURCHASE-EVENT AGGREGATION — EXISTING 11 TESTS
 # -------------------------------------------------
 
 
@@ -218,7 +218,7 @@ def test_empty_dataframe_returns_expected_columns():
 
 
 # -------------------------------------------------
-# HISTORICAL RFM — NEW TESTS
+# HISTORICAL RFM — EXISTING 8 TESTS
 # -------------------------------------------------
 
 
@@ -400,3 +400,228 @@ def test_rfm_preserves_inputs():
         snapshots,
         original_snapshots,
     )
+
+
+# -------------------------------------------------
+# PURCHASE-BEHAVIOR FEATURES — NEW 8 TESTS
+# -------------------------------------------------
+
+
+def test_behavior_average_days_between_orders():
+    events = make_events(
+        [12345, 12345, 12345],
+        ["A1", "A2", "A3"],
+        [
+            "2010-03-01 00:00",
+            "2010-03-11 00:00",
+            "2010-03-31 00:00",
+        ],
+        [10.0, 20.0, 30.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+    row = result.iloc[0]
+
+    # Intervals: 10 days, 20 days.
+    assert row["avg_days_between_orders"] == pytest.approx(15.0)
+    assert row["purchase_frequency_30d"] == 2
+
+
+def test_behavior_single_order_has_zero_average_interval():
+    events = make_events(
+        [12345],
+        ["A1"],
+        ["2010-03-20"],
+        [50.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+    row = result.iloc[0]
+
+    assert row["frequency"] == 1
+    assert row["avg_days_between_orders"] == pytest.approx(0.0)
+    assert row["purchase_frequency_30d"] == 1
+
+
+def test_behavior_30_day_window_boundaries():
+    events = make_events(
+        [12345, 12345, 12345, 12345],
+        ["A1", "A2", "A3", "A4"],
+        [
+            "2010-03-01 00:00",
+            "2010-03-02 00:00",
+            "2010-03-31 23:59",
+            "2010-04-01 00:00",
+        ],
+        [10.0, 20.0, 30.0, 40.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01 00:00"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+    row = result.iloc[0]
+
+    # 30-day window starts at March 2, 00:00.
+    # March 1 is excluded; March 2 and March 31 are included.
+    # April 1 at midnight is excluded.
+    assert row["frequency"] == 3
+    assert row["purchase_frequency_30d"] == 2
+    assert row["monetary"] == pytest.approx(60.0)
+
+
+def test_behavior_no_recent_purchases_returns_zero():
+    events = make_events(
+        [12345, 12345],
+        ["A1", "A2"],
+        ["2010-01-01", "2010-02-01"],
+        [10.0, 20.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+    row = result.iloc[0]
+
+    assert row["frequency"] == 2
+    assert row["purchase_frequency_30d"] == 0
+    assert row["avg_days_between_orders"] == pytest.approx(31.0)
+
+
+def test_behavior_simultaneous_orders_have_zero_day_gap():
+    events = make_events(
+        [12345, 12345, 12345],
+        ["A1", "A2", "A3"],
+        [
+            "2010-03-10 10:00",
+            "2010-03-10 10:00",
+            "2010-03-20 10:00",
+        ],
+        [10.0, 20.0, 30.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+    row = result.iloc[0]
+
+    # Intervals: 0 days, 10 days.
+    assert row["avg_days_between_orders"] == pytest.approx(5.0)
+    assert row["purchase_frequency_30d"] == 3
+
+
+def test_behavior_future_events_do_not_change_past_features():
+    historical = make_events(
+        [12345, 12345],
+        ["A1", "A2"],
+        ["2010-03-10", "2010-03-20"],
+        [10.0, 20.0],
+    )
+
+    future = make_events(
+        [12345, 12345],
+        ["A3", "A4"],
+        ["2010-04-01 00:00", "2010-05-01 00:00"],
+        [5000.0, 6000.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    original = build_historical_rfm(
+        historical,
+        snapshots,
+    )
+
+    extended = build_historical_rfm(
+        pd.concat([historical, future], ignore_index=True),
+        snapshots,
+    )
+
+    pd.testing.assert_frame_equal(original, extended)
+
+
+def test_behavior_features_update_across_snapshots():
+    events = make_events(
+        [12345, 12345, 12345],
+        ["A1", "A2", "A3"],
+        [
+            "2010-03-20",
+            "2010-04-20",
+            "2010-05-20",
+        ],
+        [10.0, 20.0, 30.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345, 12345, 12345],
+        [
+            "2010-04-01",
+            "2010-05-01",
+            "2010-06-01",
+        ],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+
+    assert result["frequency"].tolist() == [1, 2, 3]
+    assert result["purchase_frequency_30d"].tolist() == [1, 1, 1]
+
+    assert result["avg_days_between_orders"].tolist() == pytest.approx(
+        [0.0, 31.0, 30.5]
+    )
+
+
+def test_behavior_features_are_customer_specific():
+    events = make_events(
+        [12345, 67890, 12345, 67890],
+        ["A1", "B1", "A2", "B2"],
+        [
+            "2010-03-01",
+            "2010-01-01",
+            "2010-03-21",
+            "2010-03-01",
+        ],
+        [10.0, 50.0, 20.0, 60.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345, 67890],
+        ["2010-04-01", "2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+
+    customer_a = result.loc[
+        result["Customer ID"] == 12345
+    ].iloc[0]
+
+    customer_b = result.loc[
+        result["Customer ID"] == 67890
+    ].iloc[0]
+
+    assert customer_a["avg_days_between_orders"] == pytest.approx(20.0)
+    assert customer_a["purchase_frequency_30d"] == 1
+
+    assert customer_b["avg_days_between_orders"] == pytest.approx(59.0)
+    assert customer_b["purchase_frequency_30d"] == 0
