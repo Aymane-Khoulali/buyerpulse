@@ -1,9 +1,13 @@
-"""Tests for BuyerPulse purchase-event aggregation."""
+
+"""Tests for BuyerPulse purchase events and historical RFM features."""
 
 import pandas as pd
 import pytest
 
-from src.features import build_purchase_events
+from src.features import (
+    build_purchase_events,
+    build_historical_rfm,
+)
 
 
 def make_purchases(
@@ -16,12 +20,33 @@ def make_purchases(
     n = len(invoices)
 
     return pd.DataFrame({
-        "Customer ID": customers or [12345] * n,
+        "Customer ID": customers if customers is not None else [12345] * n,
         "Invoice": invoices,
         "InvoiceDate": pd.to_datetime(dates),
         "Quantity": quantities,
         "Price": prices,
     })
+
+
+def make_events(customers, invoices, dates, values):
+    return pd.DataFrame({
+        "Customer ID": customers,
+        "Invoice": invoices,
+        "InvoiceDate": pd.to_datetime(dates),
+        "OrderValue": values,
+    })
+
+
+def make_snapshots(customers, dates):
+    return pd.DataFrame({
+        "Customer ID": customers,
+        "ObservationDate": pd.to_datetime(dates),
+    })
+
+
+# -------------------------------------------------
+# PURCHASE-EVENT AGGREGATION — EXISTING TESTS
+# -------------------------------------------------
 
 
 def test_multiple_lines_become_one_purchase_event():
@@ -190,3 +215,188 @@ def test_empty_dataframe_returns_expected_columns():
         "LineCount",
         "OrderValue",
     ]
+
+
+# -------------------------------------------------
+# HISTORICAL RFM — NEW TESTS
+# -------------------------------------------------
+
+
+def test_rfm_calculates_correct_values():
+    events = make_events(
+        [12345, 12345, 12345],
+        ["A1", "A2", "A3"],
+        [
+            "2010-03-01 00:00",
+            "2010-03-20 00:00",
+            "2010-04-05 00:00",
+        ],
+        [30.0, 50.0, 40.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+    row = result.iloc[0]
+
+    assert len(result) == 1
+    assert row["recency_days"] == pytest.approx(12.0)
+    assert row["frequency"] == 2
+    assert row["monetary"] == pytest.approx(80.0)
+    assert row["average_order_value"] == pytest.approx(40.0)
+
+
+def test_rfm_excludes_purchase_exactly_at_cutoff():
+    events = make_events(
+        [12345, 12345],
+        ["A1", "A2"],
+        ["2010-03-20 00:00", "2010-04-01 00:00"],
+        [30.0, 100.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+
+    assert result.iloc[0]["frequency"] == 1
+    assert result.iloc[0]["monetary"] == pytest.approx(30.0)
+
+
+def test_rfm_future_transactions_cannot_change_past_features():
+    past = make_events(
+        [12345],
+        ["A1"],
+        ["2010-03-20"],
+        [30.0],
+    )
+
+    future = make_events(
+        [12345],
+        ["A2"],
+        ["2010-05-15"],
+        [99999.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    original = build_historical_rfm(past, snapshots)
+
+    extended = build_historical_rfm(
+        pd.concat([past, future], ignore_index=True),
+        snapshots,
+    )
+
+    pd.testing.assert_frame_equal(original, extended)
+
+
+def test_rfm_different_snapshots_have_different_histories():
+    events = make_events(
+        [12345, 12345],
+        ["A1", "A2"],
+        ["2010-03-20", "2010-04-15"],
+        [20.0, 40.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345, 12345],
+        ["2010-04-01", "2010-05-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+
+    assert result["frequency"].tolist() == [1, 2]
+    assert result["monetary"].tolist() == pytest.approx(
+        [20.0, 60.0]
+    )
+
+
+def test_rfm_customers_remain_independent():
+    events = make_events(
+        [12345, 67890, 12345],
+        ["A1", "B1", "A2"],
+        ["2010-03-01", "2010-03-15", "2010-03-20"],
+        [20.0, 90.0, 30.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345, 67890],
+        ["2010-04-01", "2010-04-01"],
+    )
+
+    result = build_historical_rfm(events, snapshots)
+
+    first = result.loc[result["Customer ID"] == 12345].iloc[0]
+    second = result.loc[result["Customer ID"] == 67890].iloc[0]
+
+    assert first["frequency"] == 2
+    assert first["monetary"] == pytest.approx(50.0)
+    assert second["frequency"] == 1
+    assert second["monetary"] == pytest.approx(90.0)
+
+
+def test_rfm_rejects_duplicate_snapshot_keys():
+    events = make_events(
+        [12345],
+        ["A1"],
+        ["2010-03-01"],
+        [20.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345, 12345],
+        ["2010-04-01", "2010-04-01"],
+    )
+
+    with pytest.raises(ValueError, match="Duplicate customer-snapshot"):
+        build_historical_rfm(events, snapshots)
+
+
+def test_rfm_rejects_customers_without_history():
+    events = make_events(
+        [12345],
+        ["A1"],
+        ["2010-04-05"],
+        [20.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    with pytest.raises(ValueError, match="no historical purchase"):
+        build_historical_rfm(events, snapshots)
+
+
+def test_rfm_preserves_inputs():
+    events = make_events(
+        [12345],
+        ["A1"],
+        ["2010-03-20"],
+        [20.0],
+    )
+
+    snapshots = make_snapshots(
+        [12345],
+        ["2010-04-01"],
+    )
+
+    original_events = events.copy(deep=True)
+    original_snapshots = snapshots.copy(deep=True)
+
+    build_historical_rfm(events, snapshots)
+
+    pd.testing.assert_frame_equal(events, original_events)
+    pd.testing.assert_frame_equal(
+        snapshots,
+        original_snapshots,
+    )
