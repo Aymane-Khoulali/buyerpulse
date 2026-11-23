@@ -14,6 +14,7 @@ from src.model import (
     FEATURE_COLUMNS,
     PARTITION_COLUMN,
     TARGET_COLUMN,
+    build_knn_pipeline,
     build_logistic_regression_pipeline,
 )
 
@@ -48,16 +49,8 @@ def _validate_partition(frame, name):
         raise ValueError(f"{name} must contain both target classes.")
 
 
-def train_logistic_regression(dataset):
-    """Train Logistic Regression and evaluate on validation only.
-
-    Returns
-    -------
-    model:
-        Fitted scikit-learn pipeline.
-    metrics:
-        Aggregated validation metrics.
-    """
+def _prepare_training_data(dataset):
+    """Extract and validate chronological training/validation data."""
     required = {
         "Customer ID",
         "ObservationDate",
@@ -73,7 +66,7 @@ def train_logistic_regression(dataset):
             f"Missing dataset columns: {sorted(missing)}"
         )
 
-    # Explicitly select only the two permitted partitions.
+    # Only these partitions may enter the modeling workflow.
     train = dataset.loc[
         dataset[PARTITION_COLUMN].eq("train")
     ].copy()
@@ -85,11 +78,11 @@ def train_logistic_regression(dataset):
     _validate_partition(train, "train")
     _validate_partition(validation, "validation")
 
-    # Check chronological separation of observation cutoffs.
     train_dates = pd.to_datetime(
         train["ObservationDate"],
         errors="raise",
     )
+
     validation_dates = pd.to_datetime(
         validation["ObservationDate"],
         errors="raise",
@@ -106,16 +99,23 @@ def train_logistic_regression(dataset):
     X_validation = validation.loc[:, list(FEATURE_COLUMNS)]
     y_validation = validation[TARGET_COLUMN].astype(int)
 
-    # StandardScaler and LogisticRegression both fit on
-    # training observations only.
-    model = build_logistic_regression_pipeline()
+    return X_train, y_train, X_validation, y_validation
+
+
+def _train_and_evaluate(dataset, model):
+    """Fit a supplied pipeline and evaluate on validation only."""
+    (
+        X_train,
+        y_train,
+        X_validation,
+        y_validation,
+    ) = _prepare_training_data(dataset)
+
+    # The full pipeline, including preprocessing, is fitted
+    # exclusively on training observations.
     model.fit(X_train, y_train)
 
-    # Use positive-class probabilities, never hard labels,
-    # for ranking metrics such as Average Precision.
-    positive_class_index = list(
-        model.classes_
-    ).index(1)
+    positive_class_index = list(model.classes_).index(1)
 
     validation_scores = model.predict_proba(
         X_validation
@@ -130,21 +130,52 @@ def train_logistic_regression(dataset):
     return model, metrics
 
 
+def train_logistic_regression(dataset):
+    """Train Logistic Regression and evaluate on validation only."""
+    model = build_logistic_regression_pipeline()
+    return _train_and_evaluate(dataset, model)
+
+
+def train_knn(dataset, n_neighbors=5):
+    """Train KNN and evaluate on validation only.
+
+    Parameters
+    ----------
+    dataset:
+        Validated BuyerPulse customer-snapshot dataset.
+    n_neighbors:
+        Number of neighbors. Default is 5.
+
+    Returns
+    -------
+    model:
+        Fitted scikit-learn pipeline.
+    metrics:
+        Aggregated validation metrics.
+    """
+    model = build_knn_pipeline(n_neighbors=n_neighbors)
+    return _train_and_evaluate(dataset, model)
+
+
+def _print_metrics(name, metrics):
+    """Display aggregate validation metrics."""
+    print(f"\n=== BUYERPULSE {name} ===")
+    print("Evaluation partition: validation")
+    print("Features:", len(FEATURE_COLUMNS))
+
+    print("\n=== VALIDATION METRICS ===")
+
+    for metric_name, value in metrics.items():
+        if isinstance(value, float):
+            print(f"{metric_name}: {value:.6f}")
+        else:
+            print(f"{metric_name}: {value}")
+
+
 if __name__ == "__main__":
     dataset = pd.read_csv(
         "data/processed/buyerpulse_training.csv"
     )
 
     _, metrics = train_logistic_regression(dataset)
-
-    print("\n=== BUYERPULSE LOGISTIC REGRESSION ===")
-    print("Evaluation partition: validation")
-    print("Features:", len(FEATURE_COLUMNS))
-
-    print("\n=== VALIDATION METRICS ===")
-
-    for name, value in metrics.items():
-        if isinstance(value, float):
-            print(f"{name}: {value:.6f}")
-        else:
-            print(f"{name}: {value}")
+    _print_metrics("LOGISTIC REGRESSION", metrics)
