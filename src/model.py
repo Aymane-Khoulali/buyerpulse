@@ -9,6 +9,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier
 
 
 FEATURE_COLUMNS = (
@@ -74,6 +75,48 @@ def build_knn_pipeline(n_neighbors: int = 5) -> Pipeline:
                     weights="uniform",
                     metric="minkowski",
                     p=2,
+                ),
+            ),
+        ]
+    )
+
+
+def build_decision_tree_pipeline(
+    max_depth: int = 5,
+    min_samples_leaf: int = 20,
+) -> Pipeline:
+    """Build an unfitted, regularized Decision Tree baseline.
+
+    Decision Trees do not require feature scaling.
+
+    Model fitting is performed exclusively on the
+    chronological training partition.
+    """
+    if (
+        isinstance(max_depth, bool)
+        or not isinstance(max_depth, int)
+        or max_depth < 1
+    ):
+        raise ValueError("max_depth must be a positive integer.")
+
+    if (
+        isinstance(min_samples_leaf, bool)
+        or not isinstance(min_samples_leaf, int)
+        or min_samples_leaf < 1
+    ):
+        raise ValueError(
+            "min_samples_leaf must be a positive integer."
+        )
+
+    return Pipeline(
+        steps=[
+            (
+                "classifier",
+                DecisionTreeClassifier(
+                    criterion="gini",
+                    max_depth=max_depth,
+                    min_samples_leaf=min_samples_leaf,
+                    random_state=RANDOM_STATE,
                 ),
             ),
         ]

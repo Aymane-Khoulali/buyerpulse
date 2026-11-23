@@ -14,6 +14,7 @@ from src.model import (
     FEATURE_COLUMNS,
     PARTITION_COLUMN,
     TARGET_COLUMN,
+    build_decision_tree_pipeline,
     build_knn_pipeline,
     build_logistic_regression_pipeline,
 )
@@ -66,7 +67,6 @@ def _prepare_training_data(dataset):
             f"Missing dataset columns: {sorted(missing)}"
         )
 
-    # Only these partitions may enter the modeling workflow.
     train = dataset.loc[
         dataset[PARTITION_COLUMN].eq("train")
     ].copy()
@@ -111,8 +111,7 @@ def _train_and_evaluate(dataset, model):
         y_validation,
     ) = _prepare_training_data(dataset)
 
-    # The full pipeline, including preprocessing, is fitted
-    # exclusively on training observations.
+    # Fit only on chronological training observations.
     model.fit(X_train, y_train)
 
     positive_class_index = list(model.classes_).index(1)
@@ -137,23 +136,24 @@ def train_logistic_regression(dataset):
 
 
 def train_knn(dataset, n_neighbors=5):
-    """Train KNN and evaluate on validation only.
-
-    Parameters
-    ----------
-    dataset:
-        Validated BuyerPulse customer-snapshot dataset.
-    n_neighbors:
-        Number of neighbors. Default is 5.
-
-    Returns
-    -------
-    model:
-        Fitted scikit-learn pipeline.
-    metrics:
-        Aggregated validation metrics.
-    """
+    """Train KNN and evaluate on validation only."""
     model = build_knn_pipeline(n_neighbors=n_neighbors)
+    return _train_and_evaluate(dataset, model)
+
+
+def train_decision_tree(
+    dataset,
+    max_depth=5,
+    min_samples_leaf=20,
+):
+    """Train Decision Tree and evaluate on validation only.
+
+    Returns the fitted pipeline and aggregated validation metrics.
+    """
+    model = build_decision_tree_pipeline(
+        max_depth=max_depth,
+        min_samples_leaf=min_samples_leaf,
+    )
     return _train_and_evaluate(dataset, model)
 
 
