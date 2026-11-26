@@ -1,10 +1,11 @@
 
-"""Reproducible baseline model definitions for BuyerPulse.
+"""Reproducible model definitions for BuyerPulse.
 
 Model construction is separate from data preparation, fitting,
 and evaluation to keep the ML workflow modular.
 """
 
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
@@ -24,7 +25,6 @@ FEATURE_COLUMNS = (
 
 TARGET_COLUMN = "repeat_purchase_60d"
 PARTITION_COLUMN = "partition"
-
 RANDOM_STATE = 42
 
 
@@ -32,8 +32,8 @@ def build_logistic_regression_pipeline() -> Pipeline:
     """Build an unfitted Logistic Regression baseline pipeline.
 
     StandardScaler learns scaling statistics only during fit().
-    The training workflow must fit this pipeline exclusively
-    on the chronological training partition.
+    The training workflow must fit exclusively on the
+    chronological training partition.
     """
     return Pipeline(
         steps=[
@@ -54,16 +54,15 @@ def build_knn_pipeline(n_neighbors: int = 5) -> Pipeline:
 
     KNN uses distances between observations, so numerical
     features must be standardized before classification.
-
-    The scaler and KNN classifier are fitted only on the
-    chronological training partition by the training workflow.
     """
     if (
         isinstance(n_neighbors, bool)
         or not isinstance(n_neighbors, int)
         or n_neighbors < 1
     ):
-        raise ValueError("n_neighbors must be a positive integer.")
+        raise ValueError(
+            "n_neighbors must be a positive integer."
+        )
 
     return Pipeline(
         steps=[
@@ -85,19 +84,15 @@ def build_decision_tree_pipeline(
     max_depth: int = 5,
     min_samples_leaf: int = 20,
 ) -> Pipeline:
-    """Build an unfitted, regularized Decision Tree baseline.
-
-    Decision Trees do not require feature scaling.
-
-    Model fitting is performed exclusively on the
-    chronological training partition.
-    """
+    """Build an unfitted, regularized Decision Tree baseline."""
     if (
         isinstance(max_depth, bool)
         or not isinstance(max_depth, int)
         or max_depth < 1
     ):
-        raise ValueError("max_depth must be a positive integer.")
+        raise ValueError(
+            "max_depth must be a positive integer."
+        )
 
     if (
         isinstance(min_samples_leaf, bool)
@@ -117,6 +112,54 @@ def build_decision_tree_pipeline(
                     max_depth=max_depth,
                     min_samples_leaf=min_samples_leaf,
                     random_state=RANDOM_STATE,
+                ),
+            ),
+        ]
+    )
+
+
+def build_random_forest_pipeline(
+    n_estimators: int = 200,
+    max_depth: int = 8,
+    min_samples_leaf: int = 20,
+) -> Pipeline:
+    """Build an unfitted, reproducible Random Forest pipeline.
+
+    Each tree uses bootstrap sampling of training observations.
+    Random feature selection is applied at each split.
+
+    No feature scaling is necessary for Random Forest.
+
+    The calling training workflow must fit this pipeline
+    only on the chronological training partition.
+    """
+    for name, value in (
+        ("n_estimators", n_estimators),
+        ("max_depth", max_depth),
+        ("min_samples_leaf", min_samples_leaf),
+    ):
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, int)
+            or value < 1
+        ):
+            raise ValueError(
+                f"{name} must be a positive integer."
+            )
+
+    return Pipeline(
+        steps=[
+            (
+                "classifier",
+                RandomForestClassifier(
+                    n_estimators=n_estimators,
+                    criterion="gini",
+                    max_depth=max_depth,
+                    min_samples_leaf=min_samples_leaf,
+                    max_features="sqrt",
+                    bootstrap=True,
+                    random_state=RANDOM_STATE,
+                    n_jobs=-1,
                 ),
             ),
         ]
