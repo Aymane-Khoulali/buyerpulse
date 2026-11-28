@@ -1,0 +1,461 @@
+
+/* BuyerPulse Premium Design System v2
+   Save as app/premium.css
+*/
+
+:root {
+  --bp-bg: #090E19;
+  --bp-sidebar: #0C1422;
+  --bp-panel: #141F32;
+  --bp-border: rgba(160, 177, 211, .12);
+  --bp-text: #F1F4FB;
+  --bp-muted: #91A0B9;
+  --bp-accent: #A18AFF;
+}
+
+[data-testid="stAppViewContainer"] {
+  background: #090E19;
+}
+
+[data-testid="stHeader"] {
+  background: rgba(9,14,25,.92);
+  backdrop-filter: blur(12px);
+}
+
+[data-testid="stSidebar"] {
+  background: #0C1422;
+  border-right: 1px solid var(--bp-border);
+}
+
+.block-container {
+  max-width: 1500px;
+  padding-top: 1.3rem;
+  padding-bottom: 4rem;
+}
+
+/* Brand */
+
+.bp-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 4px 30px;
+}
+
+.bp-brand-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg,#AA93FF,#7357DF);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  box-shadow: 0 8px 20px rgba(115,87,223,.18);
+}
+
+.bp-brand strong {
+  display: block;
+  color: #F5F5FF;
+  font-size: 21px;
+  letter-spacing: -.055em;
+}
+
+.bp-brand strong span {
+  color: #A18AFF;
+}
+
+.bp-brand small {
+  display: block;
+  font-size: 11px;
+  color: #8595AF;
+  margin-top: 2px;
+}
+
+/* Native navigation */
+
+[data-testid="stSidebarNav"] a {
+  border-radius: 10px;
+  margin: 3px 5px;
+  padding: 10px 12px;
+  transition:
+    background .18s ease,
+    color .18s ease,
+    transform .18s ease;
+}
+
+[data-testid="stSidebarNav"] a:hover {
+  background: rgba(161,138,255,.08);
+  transform: translateX(2px);
+}
+
+[data-testid="stSidebarNav"] a[aria-current="page"] {
+  background: linear-gradient(
+    90deg,
+    rgba(161,138,255,.20),
+    rgba(161,138,255,.075)
+  );
+  color: #DDD3FF;
+  box-shadow: inset 3px 0 #A18AFF;
+}
+
+[data-testid="stSidebarNav"] a span {
+  font-size: 13px;
+}
+
+/* Sidebar footer */
+
+.bp-sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-top: 1px solid var(--bp-border);
+  padding: 20px 6px 8px;
+  margin-top: 30px;
+}
+
+.bp-status-dot {
+  height: 9px;
+  width: 9px;
+  border-radius: 50%;
+  background: #67D5AD;
+  box-shadow: 0 0 12px rgba(103,213,173,.3);
+}
+
+.bp-sidebar-footer strong {
+  display: block;
+  font-size: 12px;
+  color: #DDE6F6;
+}
+
+.bp-sidebar-footer small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: #8595AF;
+}
+
+/* Page header */
+
+.bp-page-header {
+  margin: 6px 0 25px;
+  animation: bp-enter .35s ease-out both;
+}
+
+.bp-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  color: #AA95FF;
+  margin-bottom: 11px;
+}
+
+.bp-page-header h1 {
+  font-size: clamp(26px, 2.4vw, 36px);
+  letter-spacing: -.05em;
+  line-height: 1.18;
+  font-weight: 750;
+  color: #F6F7FC;
+  margin: 0 0 11px;
+}
+
+.bp-page-header p {
+  font-size: 13px;
+  color: #91A0B9;
+  max-width: 760px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* KPI cards */
+
+.bp-kpi {
+  background: linear-gradient(
+    150deg,
+    #18243A,
+    #131D30
+  );
+  border: 1px solid var(--bp-border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  min-height: 112px;
+  transition:
+    transform .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease;
+}
+
+.bp-kpi:hover {
+  transform: translateY(-3px);
+  border-color: rgba(161,138,255,.35);
+  box-shadow: 0 12px 26px rgba(0,0,0,.15);
+}
+
+.bp-kpi-label {
+  font-size: 12px;
+  color: #9AABC5;
+  margin-bottom: 10px;
+}
+
+.bp-kpi-value {
+  font-size: clamp(22px, 2vw, 30px);
+  color: #F5F6FC;
+  letter-spacing: -.045em;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.bp-kpi-note {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #8494AF;
+}
+
+/* Streamlit containers become chart panels */
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border-color: var(--bp-border);
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] > div {
+  border-radius: 15px;
+}
+
+.bp-panel-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bp-panel-heading strong {
+  font-size: 15px;
+  font-weight: 650;
+  color: #EDF0FA;
+}
+
+.bp-panel-heading span {
+  font-size: 11px;
+  color: #8797B1;
+}
+
+/* Remove the appearance of bare charts */
+
+[data-testid="stPlotlyChart"] {
+  border: none;
+  background: transparent;
+}
+
+/* Tables */
+
+[data-testid="stDataFrame"] {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* Research pipeline */
+
+.bp-pipeline-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 11px 3px;
+  border-bottom: 1px solid rgba(160,177,211,.08);
+}
+
+.bp-pipeline-item:last-child {
+  border-bottom: none;
+}
+
+.bp-step {
+  background: rgba(161,138,255,.11);
+  color: #B9A9FF;
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.bp-pipeline-item strong {
+  display: block;
+  font-size: 13px;
+  color: #E5EBF7;
+}
+
+.bp-pipeline-item small {
+  display: block;
+  color: #8797B1;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+/* Tabs and controls */
+
+button[data-baseweb="tab"] {
+  transition: color .18s ease, background .18s ease;
+}
+
+button[data-baseweb="tab"]:hover {
+  background: rgba(161,138,255,.07);
+}
+
+@keyframes bp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hide unnecessary decoration */
+
+#MainMenu,
+footer,
+[data-testid="stDecoration"] {
+  visibility: hidden;
+}
+
+@media (max-width: 900px) {
+  .block-container {
+    padding: 1rem 1rem 3rem;
+  }
+  .bp-kpi {
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* Research snapshot: responsive visual tiles */
+.bp-research-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+.bp-research-card {
+  background: #1a263a;
+  border: 1px solid rgba(160,177,211,.12);
+  border-radius: 12px;
+  padding: 15px 13px;
+  min-height: 116px;
+  transition: border-color .2s ease, transform .2s ease;
+}
+.bp-research-card:hover {
+  border-color: rgba(161,138,255,.45);
+  transform: translateY(-2px);
+}
+.bp-research-card small, .bp-research-card span {
+  display: block;
+  color: #99a8c0;
+  font-size: 11px;
+}
+.bp-research-card strong {
+  display: block;
+  color: #f5f5ff;
+  font-size: 23px;
+  letter-spacing: -.04em;
+  margin: 7px 0 5px;
+}
+/* Ensure native section captions always remain visible. */
+[data-testid="stCaptionContainer"] { opacity: 1 !important; }
+
+/* BuyerPulse Step 22.71 — Compact ordered navigation */
+
+.bp-affiliation-label {
+    color: #A5B1C7;
+    font-size: 10px;
+    letter-spacing: .12em;
+    font-weight: 750;
+    margin: 0 0 9px;
+}
+
+.bp-nav-group-label {
+    color: #9AA8BF;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .11em;
+    margin: 17px 0 7px;
+}
+
+/* Custom native page links */
+[data-testid="stSidebar"] [data-testid="stPageLink"] a {
+    display: flex;
+    align-items: center;
+    border-radius: 10px;
+    padding: 9px 11px;
+    min-height: 40px;
+    transition:
+        background .18s ease,
+        transform .18s ease;
+}
+
+[data-testid="stSidebar"] [data-testid="stPageLink"] a:hover {
+    background: rgba(161,138,255,.09);
+    transform: translateX(2px);
+}
+
+[data-testid="stSidebar"] [data-testid="stPageLink"]
+a[aria-current="page"] {
+    background: rgba(161,138,255,.19);
+    box-shadow: inset 3px 0 #A18AFF;
+}
+
+[data-testid="stSidebar"] [data-testid="stImage"] {
+    margin-bottom: 0 !important;
+}
+
+/* Make page labels unambiguously visible */
+.bp-page-header .bp-eyebrow {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #B29CFF !important;
+    margin-bottom: 12px !important;
+}
+
+/* Tighten spacing near affiliation and navigation */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: .35rem;
+}
+
+/* Step 22.74 — Sidebar and page-header polish */
+
+.bp-nav-group-label {
+    margin: 12px 0 5px !important;
+}
+
+.bp-affiliation-label {
+    margin: 4px 0 10px !important;
+    color: #B6A5FF !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stPageLink"] a {
+    min-height: 38px !important;
+    padding: 8px 11px !important;
+}
+
+/* Give the stacked academic logos enough space. */
+[data-testid="stSidebar"] [data-testid="stImage"] {
+    max-width: 270px;
+}
+
+/* Consistent separation between visible label and title. */
+.bp-page-header {
+    margin-top: 2px !important;
+    margin-bottom: 22px !important;
+}
