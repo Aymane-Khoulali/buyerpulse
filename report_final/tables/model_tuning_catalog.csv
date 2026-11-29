@@ -1,0 +1,16 @@
+model,configuration,evaluation_partition,average_precision,roc_auc,f1
+Logistic Regression,C=10,validation,0.646762,0.795292,0.571429
+Logistic Regression,C=1,validation,0.646751,0.795291,0.571429
+Logistic Regression,C=0.1,validation,0.646671,0.795273,0.57068
+KNN,"k=31, distance",validation,0.630841,0.778841,0.563976
+Decision Tree,"depth=7, leaf=50",validation,0.625835,0.770011,0.527182
+KNN,"k=31, uniform",validation,0.621636,0.781082,0.563944
+Decision Tree,"depth=5, leaf=50",validation,0.613763,0.765211,0.508382
+Decision Tree,"depth=5, leaf=20",validation,0.612454,0.759935,0.521914
+KNN,"k=15, distance",validation,0.610985,0.762651,0.548284
+Decision Tree,"depth=7, leaf=20",validation,0.605239,0.744542,0.525336
+KNN,"k=15, uniform",validation,0.592812,0.764631,0.553766
+Decision Tree,"depth=3, leaf=20",validation,0.561453,0.762397,0.48366
+Decision Tree,"depth=3, leaf=50",validation,0.561453,0.762397,0.48366
+KNN,"k=5, distance",validation,0.549891,0.721685,0.522015
+KNN,"k=5, uniform",validation,0.516198,0.721897,0.524115

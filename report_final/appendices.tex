@@ -1,0 +1,442 @@
+\chapter{Recorded configurations and supplementary metrics}\label{app:configs}
+\section{Chronological Stacking}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+base\_configurations & Documented baseline pipelines \\
+base\_models & ['Logistic Regression', 'Random Forest', 'XGBoost'] \\
+forward\_chaining\_folds & 7 \\
+label\_horizon\_days & 60 \\
+meta\_classifier & LogisticRegression \\
+meta\_max\_iter & 2000 \\
+meta\_random\_state & 42 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Random Forest}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+bootstrap & True \\
+criterion & gini \\
+max\_depth & 8 \\
+max\_features & sqrt \\
+min\_samples\_leaf & 20 \\
+n\_estimators & 200 \\
+n\_jobs & -1 \\
+random\_state & 42 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{XGBoost}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+colsample\_bytree & 0.8 \\
+eval\_metric & logloss \\
+learning\_rate & 0.05 \\
+max\_depth & 4 \\
+min\_child\_weight & 5.0 \\
+n\_estimators & 200 \\
+n\_jobs & 4 \\
+objective & binary:logistic \\
+random\_state & 42 \\
+reg\_lambda & 1.0 \\
+subsample & 0.8 \\
+tree\_method & hist \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{AdaBoost}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+Fitted weak learners & 200 \\
+base\_estimator & DecisionTreeClassifier \\
+learning\_rate & 0.1 \\
+max\_depth & 1 \\
+n\_estimators & 200 \\
+random\_state & 42 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bagging}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+base\_estimator & DecisionTreeClassifier \\
+bootstrap & True \\
+bootstrap\_features & False \\
+criterion & gini \\
+max\_depth & 8 \\
+max\_features & 1.0 \\
+max\_samples & 1.0 \\
+min\_samples\_leaf & 20 \\
+n\_estimators & 200 \\
+n\_jobs & -1 \\
+random\_state & 42 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Logistic Regression}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+complete\_estimator\_parameters & See corresponding model builder and tuning script \\
+reported\_tuning\_settings & C=10 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{LDA}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+class priors & Estimated from training observations \\
+covariance model & Shared class covariance \\
+pipeline & StandardScaler -> LinearDiscriminantAnalysis \\
+preprocessing & StandardScaler \\
+shrinkage & auto \\
+solver & lsqr \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{KNN}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+complete\_estimator\_parameters & See corresponding model builder and tuning script \\
+reported\_tuning\_settings & k=31, distance \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Decision Tree}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+complete\_estimator\_parameters & See corresponding model builder and tuning script \\
+reported\_tuning\_settings & depth=7, leaf=50 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{QDA}
+\begin{table}[H]
+\centering\small
+\caption{Configuration as recorded in the unified leaderboard.}
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Setting} & \textbf{Recorded value} \\
+\midrule
+class priors & Estimated from training data \\
+covariance model & Separate covariance per class \\
+feature scaling & StandardScaler \\
+pipeline & StandardScaler -> QuadraticDiscriminantAnalysis \\
+reg\_param & 0.1 \\
+store\_covariance & True \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Advanced supervised evaluation details}
+\begin{table}[H]
+\centering\small
+\caption{Recorded advanced classifier validation metrics.}
+\begin{tabularx}{\textwidth}{Xrrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{AP} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} & \textbf{TN} & \textbf{FP} & \textbf{FN} & \textbf{TP} \\
+\midrule
+Random Forest & 0.6642 & 0.6774 & 0.4873 & 0.5668 & 6193 & 630 & 1392 & 1323 \\
+Bagging & 0.6518 & 0.6801 & 0.4549 & 0.5451 & 6242 & 581 & 1480 & 1235 \\
+AdaBoost & 0.6533 & 0.5964 & 0.5823 & 0.5893 & 5753 & 1070 & 1134 & 1581 \\
+XGBoost & 0.6642 & 0.7013 & 0.4530 & 0.5505 & 6299 & 524 & 1485 & 1230 \\
+Chronological Stacking & 0.6671 & 0.7424 & 0.3790 & 0.5018 & 6466 & 357 & 1686 & 1029 \\
+LDA & 0.6365 & 0.6969 & 0.4217 & 0.5255 & 6325 & 498 & 1570 & 1145 \\
+QDA & 0.6232 & 0.7082 & 0.3808 & 0.4953 & 6397 & 426 & 1681 & 1034 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Additional evidence tables}
+\begin{table}[H]
+\centering\small
+\caption{Validation behavioral profile statistics.}
+\begin{tabularx}{\textwidth}{XXrrrrr}
+\toprule
+\textbf{Group} & \textbf{Feature} & \textbf{Mean} & \textbf{Median} & \textbf{SD} & \textbf{Q1} & \textbf{Q3} \\
+\midrule
+FN & recency\_days & 116.06 & 101.58 & 94.54 & 38.48 & 165.27 \\
+FN & frequency & 3.8992 & 3.0000 & 2.6982 & 2.0000 & 5.0000 \\
+FN & monetary & 1,530.72 & 981.62 & 1,890.35 & 466.37 & 1,894.96 \\
+FN & average\_order\_\allowbreak{}value & 385.92 & 310.75 & 415.41 & 199.89 & 453.26 \\
+FN & avg\_days\_\allowbreak{}between\_\allowbreak{}orders & 62.85 & 55.95 & 59.94 & 17.23 & 88.67 \\
+FN & purchase\_\allowbreak{}frequency\_30d & 0.2195 & 0.0000 & 0.4840 & 0.0000 & 0.0000 \\
+FN & unique\_products & 64.86 & 47.00 & 60.44 & 22.00 & 87.00 \\
+TP & recency\_days & 25.96 & 19.46 & 22.61 & 9.4465 & 36.58 \\
+TP & frequency & 19.40 & 13.00 & 21.64 & 10.00 & 20.00 \\
+TP & monetary & 10,970.98 & 4,833.74 & 28,197.40 & 2,929.43 & 8,775.62 \\
+TP & average\_order\_\allowbreak{}value & 472.07 & 354.28 & 505.48 & 250.49 & 508.72 \\
+TP & avg\_days\_\allowbreak{}between\_\allowbreak{}orders & 30.81 & 30.01 & 14.55 & 19.60 & 40.99 \\
+TP & purchase\_\allowbreak{}frequency\_30d & 1.1399 & 1.0000 & 1.4162 & 0.0000 & 1.0000 \\
+TP & unique\_products & 193.26 & 148.00 & 183.08 & 95.00 & 237.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Validation score distribution. The five lower bands are below the frozen threshold 0.50.}
+\begin{tabular}{lrrrr}\toprule
+Score band & Snapshots & Positives & Negatives & Pos. rate\\\midrule
+0.0--0.1 & 161 & 4 & 157 & 0.0248 \\
+0.1--0.2 & 3,923 & 421 & 3,502 & 0.1073 \\
+0.2--0.3 & 2,353 & 523 & 1,830 & 0.2223 \\
+0.3--0.4 & 1,027 & 390 & 637 & 0.3797 \\
+0.4--0.5 & 688 & 348 & 340 & 0.5058 \\
+0.5--0.6 & 477 & 281 & 196 & 0.5891 \\
+0.6--0.7 & 361 & 252 & 109 & 0.6981 \\
+0.7--0.8 & 346 & 300 & 46 & 0.8671 \\
+0.8--0.9 & 202 & 196 & 6 & 0.9703 \\
+0.9--1.0 & 0 & 0 & 0 & --- \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Raw and corrected monthly transaction activity.}
+\begin{tabularx}{\textwidth}{Xrrr}
+\toprule
+\textbf{InvoiceDate} & \textbf{RawLines} & \textbf{CorrectedLines} & \textbf{RemovedLines} \\
+\midrule
+2009-12 & 45228 & 45228 & 0 \\
+2010-01 & 31555 & 31555 & 0 \\
+2010-02 & 29388 & 29388 & 0 \\
+2010-03 & 41511 & 41511 & 0 \\
+2010-04 & 34057 & 34057 & 0 \\
+2010-05 & 35323 & 35323 & 0 \\
+2010-06 & 39983 & 39983 & 0 \\
+2010-07 & 33383 & 33383 & 0 \\
+2010-08 & 33306 & 33306 & 0 \\
+2010-09 & 42091 & 42091 & 0 \\
+2010-10 & 59098 & 59098 & 0 \\
+2010-11 & 78015 & 78015 & 0 \\
+2010-12 & 65004 & 42481 & 22523 \\
+2011-01 & 35147 & 35147 & 0 \\
+2011-02 & 27707 & 27707 & 0 \\
+2011-03 & 36748 & 36748 & 0 \\
+2011-04 & 29916 & 29916 & 0 \\
+2011-05 & 37030 & 37030 & 0 \\
+2011-06 & 36874 & 36874 & 0 \\
+2011-07 & 39518 & 39518 & 0 \\
+2011-08 & 35284 & 35284 & 0 \\
+2011-09 & 50226 & 50226 & 0 \\
+2011-10 & 60742 & 60742 & 0 \\
+2011-11 & 84711 & 84711 & 0 \\
+2011-12 & 25526 & 25526 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Temporal label reconciliation}
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Results by Observation Date (recorded evidence).}\\
+\toprule\noalign{}
+ObservationDate & Samples & Positive & Negative & Positive \% \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2010-04-01 & 2,155 & 1,014 & 1,141 & 47.05 \\
+2010-05-01 & 2,449 & 1,103 & 1,346 & 45.04 \\
+2010-06-01 & 2,703 & 1,121 & 1,582 & 41.47 \\
+2010-07-01 & 2,973 & 1,126 & 1,847 & 37.87 \\
+2010-08-01 & 3,159 & 1,267 & 1,892 & 40.11 \\
+2010-09-01 & 3,321 & 1,532 & 1,789 & 46.13 \\
+2010-10-01 & 3,564 & 1,727 & 1,837 & 48.46 \\
+2010-11-01 & 3,941 & 1,566 & 2,375 & 39.74 \\
+2010-12-01 & 4,266 & 1,132 & 3,134 & 26.54 \\
+2011-01-01 & 4,342 & 1,062 & 3,280 & 24.46 \\
+2011-02-01 & 4,413 & 1,160 & 3,253 & 26.29 \\
+2011-03-01 & 4,537 & 1,241 & 3,296 & 27.35 \\
+2011-04-01 & 4,716 & 1,312 & 3,404 & 27.82 \\
+2011-05-01 & 4,822 & 1,403 & 3,419 & 29.10 \\
+2011-06-01 & 4,933 & 1,354 & 3,579 & 27.45 \\
+2011-07-01 & 5,041 & 1,268 & 3,773 & 25.15 \\
+2011-08-01 & 5,143 & 1,458 & 3,685 & 28.35 \\
+2011-09-01 & 5,249 & 1,710 & 3,539 & 32.58 \\
+2011-10-01 & 5,438 & 1,975 & 3,463 & 36.32 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}@{}}
+\caption{Chronological Partition Results (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Partition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Samples
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Positive
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Negative
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Distinct customers
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Snapshots
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Positive \%
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Train & 32,873 & 12,650 & 20,223 & 4,342 & 10 & 38.48 \\
+Embargo & 18,924 & 5,023 & 13,901 & 5,041 & 4 & 26.54 \\
+Val. & 9,538 & 2,715 & 6,823 & 4,822 & 2 & 28.47 \\
+Test & 15,830 & 5,143 & 10,687 & 5,438 & 3 & 32.49 \\
+\textbf{Total} & \textbf{77,165} & \textbf{25,531} & \textbf{51,634} & --- & \textbf{19} & \textbf{33.09} \\
+\end{longtable}
+
+\chapter{Evidence inventory and reproducibility}
+The accompanying editable source archive includes all sixteen CSV tables, the twenty-one EDA/diagnostic figures, four robustness figures, the three cover logos, and the original project methodology/experiment notes. The report is based on repository commit \texttt{cf59c0c}. Historical notes describe their own phase-specific status; the final freeze and held-out evaluation supersede earlier statements that evaluation had not yet occurred.
+
+\textbf{Evidence files:}
+
+\noindent\path{docs/advanced_eda_findings.md}\par
+
+\noindent\path{docs/cleaning-policy.md}\par
+
+\noindent\path{docs/evidence/cleaning-audit-results.md}\par
+
+\noindent\path{docs/evidence/historical-rfm-validation.md}\par
+
+\noindent\path{docs/evidence/model-evaluation-validation.md}\par
+
+\noindent\path{docs/evidence/product-diversity-validation.md}\par
+
+\noindent\path{docs/evidence/purchase-behavior-validation.md}\par
+
+\noindent\path{docs/evidence/purchase-event-validation.md}\par
+
+\noindent\path{docs/evidence/target-labeling-validation.md}\par
+
+\noindent\path{docs/evidence/training-dataset-validation.md}\par
+
+\noindent\path{docs/experiments/adaboost-baseline.md}\par
+
+\noindent\path{docs/experiments/bagging-baseline.md}\par
+
+\noindent\path{docs/experiments/baseline-comparison.md}\par
+
+\noindent\path{docs/experiments/decision-tree-baseline.md}\par
+
+\noindent\path{docs/experiments/experimental-feature-engineering.md}\par
+
+\noindent\path{docs/experiments/gmm-em-segmentation.md}\par
+
+\noindent\path{docs/experiments/kmeans-gmm-comparison.md}\par
+
+\noindent\path{docs/experiments/knn-baseline.md}\par
+
+\noindent\path{docs/experiments/lda-baseline.md}\par
+
+\noindent\path{docs/experiments/logistic-regression-baseline.md}\par
+
+\noindent\path{docs/experiments/model-tuning.md}\par
+
+\noindent\path{docs/experiments/phase7b-temporal-robustness-error-analysis.md}\par
+
+\noindent\path{docs/experiments/phase9-final-heldout-evaluation.md}\par
+
+\noindent\path{docs/experiments/phase9-final-model-freeze.md}\par
+
+\noindent\path{docs/experiments/phase9-finalist-selection-evidence.md}\par
+
+\noindent\path{docs/experiments/qda-baseline.md}\par
+
+\noindent\path{docs/experiments/random-forest-baseline.md}\par
+
+\noindent\path{docs/experiments/random-noise-negative-control.md}\par
+
+\noindent\path{docs/experiments/stacking-baseline.md}\par
+
+\noindent\path{docs/experiments/stacking-false-negative-analysis.md}\par
+
+\noindent\path{docs/experiments/xgboost-baseline.md}\par
+
+\noindent\path{docs/methodology.md}\par
+
+\noindent\path{docs/model-evaluation-methodology.md}\par
+
+\noindent\path{docs/prediction_design.md}\par
+
+\noindent\path{docs/target-labeling-methodology.md}\par
+
+\noindent\path{docs/training-dataset-pipeline.md}\par
+
+\section{Dependency versions}
+\begin{verbatim}
+# BuyerPulse - Direct Dependencies
+# Python 3.12 recommended
+
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+seaborn==0.13.2
+plotly==7.1.0
+streamlit==1.67.0
+openpyxl==3.1.5
+PyYAML==6.0.3
+joblib==1.6.0
+jupyter==1.1.1
+ipykernel==7.4.0
+pytest==9.2.0
+xgboost==3.4.1\end{verbatim}

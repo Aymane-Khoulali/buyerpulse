@@ -1,0 +1,3 @@
+Feature,Count,Mean,Median,P99,Maximum,OriginalSkewness,Log1pSkewness
+TotalGrossSpending,5878,2965.558,869.8,29205.901,580987.04,25.048,0.266
+AverageOrderValue,5878,386.875,280.991,1963.81,84236.25,57.12,0.054

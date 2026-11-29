@@ -1,0 +1,4 @@
+recency_days,frequency,monetary,average_order_value,avg_days_between_orders,purchase_frequency_30d,unique_products
+5,12,2400,200,14,3,65
+45,4,380,95,40,0,18
+120,1,65,65,0,0,5

@@ -1,0 +1,56 @@
+\chapter{Data Cleaning and Preprocessing}
+\label{chap:4}
+\section{Cleaning policy and reconciliation}\label{cleaning-policy-and-reconciliation}
+
+The final paid-purchase policy requires all six conditions: a present Customer ID; a non-missing, nonblank invoice; an invoice not beginning with C; strictly positive quantity; strictly positive unit price; and StockCode not equal to BANK CHARGES after normalization. Missing Description alone does not invalidate a line. Eligible manual M entries are retained because their business meaning is unresolved. The policy preserves qualifying lines in mixed paid/free or paid/bank-charge invoices rather than rejecting entire invoices.
+
+The two sheets contain an exactly matching December 1--9, 2010 overlap: 22,523 lines per sheet, 22,202 distinct record patterns, zero unmatched records and zero multiplicity differences. One copy is removed from the later sheet. Within-sheet identical records are preserved because available evidence does not establish that they are errors.
+
+The corrected 1,044,848 lines contain 253,834 unique invalid lines, leaving 791,014 qualifying lines. There are 100 bank-charge lines, 31 of which are excluded specifically by that rule after accounting for overlapping conditions. Reconciliation is explicit: \(791014+253834=1044848\).
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm, every node/.style={font=\small}, stage/.style={draw=BPpurple,fill=BPlight,rounded corners=3pt,minimum width=8cm,minimum height=9mm,align=center}, >=Stealth]
+\node[stage](a){1,067,371 raw invoice lines};
+\node[stage,below=of a](b){1,044,848 overlap-adjusted lines};
+\node[stage,below=of b](c){791,014 qualifying paid lines};
+\node[stage,below=of c](d){36,939 customer--invoice purchase events};
+\node[stage,below=of d](e){77,165 customer--date snapshots};
+\draw[->](a)--node[right,font=\scriptsize]{22,523 redundant lines removed}(b);
+\draw[->](b)--node[right,font=\scriptsize]{253,834 unique invalid lines}(c);
+\draw[->](c)--(d);\draw[->](d)--(e);
+\end{tikzpicture}\caption{Validated transaction-to-snapshot pipeline; counts refer to different units at each stage.}\end{figure}
+\section{Purchase-event aggregation}\label{purchase-event-aggregation}
+
+One event is keyed by Customer ID and Invoice. All qualifying lines are retained and their quantity times price values summed. The earliest timestamp is used for the event. The audit identified 64 customer-invoice groups with two distinct timestamps, maximum difference two minutes and no cross-day differences. The implementation accepts same-day discrepancies up to two minutes and rejects larger or cross-date discrepancies. This dataset-specific rule must be revisited for another source. There are 5,878 purchasing customers and GBP 17,431,101.18 in gross qualifying value.
+
+\section{Manual-entry sensitivity}\label{manual-entry-sensitivity}
+
+The baseline retains eligible StockCode M entries. An audit recorded 691 such lines, 620 customer-invoice groups containing M, 438 affected customers and 178 manual-only groups. Temporarily excluding M before labeling reduced snapshot count from 77,165 to 76,944 and positives from 25,531 to 25,497; 221 snapshots disappeared and 23 shared snapshots changed from positive to negative. No shared negatives became positives. This shows that semantic cleaning decisions affect eligibility and labels, not merely predictors. The diagnostic did not change the approved policy.
+
+\section{Validation and limitations}\label{validation-and-limitations}
+
+Tests cover nonblank invoices, cancellations, non-positive values, normalized bank charges, mixed invoices, overlap reconciliation and duplicate preservation. Aggregation checks confirm that all qualifying lines are represented and event keys are unique. The historical monetary variables represent gross paid purchase activity, not net revenue after refunds. Source completeness and the business semantics of manual adjustments remain limitations.
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Verified Audit Counts (recorded evidence).}\\
+\toprule\noalign{}
+Metric & Count \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Total rows & 1,044,848 \\
+Missing invoice & 0 \\
+Missing Customer ID & 235,287 \\
+Canceled invoice & 19,165 \\
+Non-positive quantity & 22,557 \\
+Non-positive price & 6,029 \\
+Missing description & 4,275 \\
+Total BANK CHARGES lines & 100 \\
+Newly excluded BANK CHARGES lines & 31 \\
+Invalid purchase lines & 253,834 \\
+Valid purchase lines & 791,014 \\
+\end{longtable}
+
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/cleaning-policy.md};\par\noindent \path{docs/evidence/cleaning-audit-results.md};\par\noindent \path{docs/evidence/purchase-event-validation.md}.}\par

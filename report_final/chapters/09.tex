@@ -1,0 +1,72 @@
+\chapter{Final Model Selection and Held-Out Evaluation}
+\label{chap:9}
+\section{Finalist robustness}\label{finalist-robustness}
+
+The three leading validation candidates are Chronological Stacking, Random Forest and XGBoost. They share the original training and validation sets. Stacking ranks first in both validation months, not only when months are pooled.
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Overall Validation Performance (recorded evidence).}\\
+\toprule\noalign{}
+Model & Average Precision \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Chronological Stacking & 0.667131 \\
+Random Forest & 0.664222 \\
+XGBoost & 0.664194 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Monthly Robustness (recorded evidence).}\\
+\toprule\noalign{}
+Model & April AP & May AP \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Chronological Stacking & 0.655628 & 0.679064 \\
+Random Forest & 0.652566 & 0.676575 \\
+XGBoost & 0.651823 & 0.677534 \\
+\end{longtable}
+
+The paired customer-clustered bootstrap uses 4,822 unique validation customers, 1,000 repetitions and seed 42. The Stacking--RF AP difference is +0.002909 with interval {[}+0.000064,+0.005591{]}; the Stacking--XGBoost difference is +0.002937 with interval {[}-0.001487,+0.007251{]}. The second interval includes zero, and the first barely excludes zero. Neither adjusts for repeated validation selection. Stacking is selected for consistent observed AP, not proven universal superiority.
+
+\section{Model freeze}\label{model-freeze}
+
+Freeze commit \texttt{591e135} records the selected architecture, original seven ordered features, training-only refit, AP primary metric and fixed threshold 0.50 before final scoring. Evaluator commit \texttt{30f76c4} implements the held-out evaluation. No changes to model configuration, threshold or feature set follow the test outcomes. Descriptive test prevalence was recorded previously; it was not used for model selection.
+
+\section{Held-out results}\label{held-out-results}
+
+The August--October 2011 partition contains 15,830 snapshots from 5,438 unique customers; 5,143 are positive and 10,687 negative. The following metrics are the recorded one-time frozen evaluation, not a new run.
+
+\begin{table}[H]
+\centering\small
+\caption{Frozen model validation and held-out metrics (threshold 0.50).}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+\textbf{Metric} & \textbf{Validation} & \textbf{Test} \\
+\midrule
+Average Precision & 0.6671 & 0.6893 \\
+ROC-AUC & 0.7991 & 0.8004 \\
+Precision & 0.7424 & 0.7790 \\
+Recall & 0.3790 & 0.3646 \\
+F1 & 0.5018 & 0.4967 \\
+TN & 6,466.00 & 10,155.00 \\
+FP & 357.00 & 532.00 \\
+FN & 1,686.00 & 3,268.00 \\
+TP & 1,029.00 & 1,875.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small]
+\foreach \x/\y/\v/\c in {0/1/10155/teal!28,1/1/532/BPpurple!17,0/0/3268/BPpurple!40,1/0/1875/teal!18}{\fill[\c] (\x*3,\y*1.3) rectangle ++(3,1.3);\node at (\x*3+1.5,\y*1.3+.65){\Large\v};}
+\node at (1.5,2.95){Predicted 0};\node at (4.5,2.95){Predicted 1};\node[anchor=east] at (-.2,1.95){Actual 0};\node[anchor=east] at (-.2,.65){Actual 1};
+\end{tikzpicture}\caption{Frozen held-out confusion matrix: TN and FP on the first row, FN and TP on the second.}\end{figure}
+\section{Interpretation of generalization}\label{interpretation-of-generalization}
+
+The test AP exceeds validation by 0.022205, but positive prevalence increases from approximately 0.2847 to 0.324889. AP depends on prevalence; the increase does not establish intrinsic improvement. ROC-AUC remains near 0.80. Precision increases while recall falls: only 1,875 of 5,143 positive test observations are captured, and 3,268 are missed. F1 remains around 0.50. This operating point supports selective prioritization but is unsuitable for every high-recall objective. No test-based threshold optimization is performed.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/experiments/phase9-finalist-selection-evidence.md};\par\noindent \path{docs/experiments/phase9-final-model-freeze.md};\par\noindent \path{docs/experiments/phase9-final-heldout-evaluation.md}.}\par

@@ -1,0 +1,427 @@
+\chapter{Unsupervised Learning and Customer Segmentation}
+\label{chap:8}
+\section{Design and preprocessing}\label{design-and-preprocessing}
+
+The segmentation experiment is a complementary training-only investigation, not part of the supervised ranking. The latest training cutoff (2011-01-01) gives 4,342 unique customer profiles, each appearing once. The seven features are transformed by log1p and StandardScaler, fitted exclusively on those profiles. This reduces skewness while preserving structural zeros; it does not establish Gaussianity. No target labels, validation, embargo or test observations are used.
+
+\section{K-Means experiment}\label{k-means-experiment}
+
+K-Means uses k-means++ initialization, 10 initializations, at most 300 iterations and seed 42. Candidate cluster counts range from two to six. Silhouette is computed on a reproducible sample of at most 1,500 observations. Three clusters produce the highest sampled silhouette (0.348898). The selected clustering has 1,972, 1,607 and 763 customers; median behavior distinguishes occasional repeat purchasers, infrequent/one-time purchasers and active frequent purchasers. These descriptive names are not externally validated categories.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1304}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}@{}}
+\caption{Results (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Clusters
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Inertia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Silhouette
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Iterations
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Smallest cluster
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest cluster
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 19392.249011 & 0.334087 & 11 & 1893 & 2449 \\
+3 & 14617.900001 & 0.348898 & 6 & 763 & 1972 \\
+4 & 12658.646650 & 0.284233 & 11 & 698 & 1463 \\
+5 & 11010.933114 & 0.265095 & 14 & 587 & 1113 \\
+6 & 9863.740292 & 0.271147 & 18 & 326 & 1070 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Customer distribution (recorded evidence).}\\
+\toprule\noalign{}
+Cluster & Customers & Percentage \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 1,972 & 45.42\% \\
+1 & 1,607 & 37.01\% \\
+2 & 763 & 17.57\% \\
+Total & 4,342 & 100.00\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Original-scale behavioral profiles (recorded evidence).}\\
+\toprule\noalign{}
+Cluster & Median recency (days) & Median frequency & Median monetary \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 68.41 & 3 & 1159.12 \\
+1 & 150.45 & 1 & 242.13 \\
+2 & 19.38 & 7 & 2408.96 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\caption{Additional feature medians (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cluster
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Average order value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Days between orders
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Purchases in last 30 days
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unique products
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 310.18 & 61.97 & 0 & 55 \\
+1 & 216.30 & 0.00 & 0 & 15 \\
+2 & 329.18 & 34.05 & 1 & 93 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\caption{Structural Zero Analysis (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Cluster
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Single-purchase customers
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Zero purchases in last 30 days
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Zero days-between-orders feature
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 1.52\% & 99.85\% & 1.52\% \\
+1 & 85.56\% & 95.71\% & 85.56\% \\
+2 & 0.92\% & 0.79\% & 0.92\% \\
+\end{longtable}
+
+\section{Gaussian Mixture Model and EM}\label{gaussian-mixture-model-and-em}
+
+GMM uses full covariance matrices, covariance regularization 0.00001, three initializations, max\_iter=300 and seed 42. All candidates from two to six components converged. Three components offer a useful comparison with K-Means; six minimize both AIC and BIC within the tested range. As the criteria still improve at six, the experiment does not prove a global optimum. The six-component fit converges in 14 EM iterations with final lower bound 6.137736. One small component contains 67 recent first-time purchasers; small components and very high membership confidence require stability and semantic checks.
+
+\begin{longtable}[]{@{}ll@{}}
+\caption{Model Configuration (recorded evidence).}\\
+\toprule\noalign{}
+Parameter & Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+covariance\_type & full \\
+reg\_covar & 0.00001 \\
+n\_init & 3 \\
+max\_iter & 300 \\
+random\_state & 42 \\
+preprocessing & log1p + StandardScaler \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{EM results (recorded evidence).}\\
+\toprule\noalign{}
+Property & Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Components & 3 \\
+Converged & True \\
+EM iterations & 10 \\
+Final lower bound & 2.678489 \\
+BIC & -22365.262517 \\
+AIC & -23047.504184 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Component sizes (recorded evidence).}\\
+\toprule\noalign{}
+Component & Customers & Percentage \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 794 & 18.29\% \\
+1 & 2,136 & 49.19\% \\
+2 & 1,412 & 32.52\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Initial behavioral profiles (recorded evidence).}\\
+\toprule\noalign{}
+Component & Median recency & Median frequency & Median monetary \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 19.52 & 8 & 2504.42 \\
+1 & 73.50 & 3 & 990.90 \\
+2 & 144.04 & 1 & 241.02 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1364}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1818}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1818}}@{}}
+\caption{Results (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Comp.
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+BIC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+AIC
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Converged
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+EM iterations
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Smallest component
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2 & 25845.146566 & 25392.444151 & True & 9 & 2148 \\
+3 & -22365.262517 & -23047.504184 & True & 10 & 794 \\
+4 & -36417.698388 & -37329.479308 & True & 17 & 136 \\
+5 & -44528.441763 & -45669.761936 & True & 16 & 67 \\
+6 & -51506.507895 & -52877.367320 & True & 14 & 67 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Six-Component EM Results (recorded evidence).}\\
+\toprule\noalign{}
+Property & Value \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Customer profiles & 4,342 \\
+Components & 6 \\
+Converged & True \\
+EM iterations & 14 \\
+Final lower bound & 6.137736 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Mixture weights (recorded evidence).}\\
+\toprule\noalign{}
+Component & Mixture weight \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 0.309765 \\
+1 & 0.107181 \\
+2 & 0.177809 \\
+3 & 0.015431 \\
+4 & 0.220307 \\
+5 & 0.169507 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Hard assignment sizes (recorded evidence).}\\
+\toprule\noalign{}
+Component & Customers & Percentage \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 1,345 & 30.98\% \\
+1 & 462 & 10.64\% \\
+2 & 771 & 17.76\% \\
+3 & 67 & 1.54\% \\
+4 & 961 & 22.13\% \\
+5 & 736 & 16.95\% \\
+Total & 4,342 & 100.00\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\caption{Recency, frequency, and monetary behavior (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Component
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median recency (days)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median frequency
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median monetary
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 158.58 & 1 & 241.35 \\
+1 & 78.47 & 3 & 884.96 \\
+2 & 19.46 & 7 & 2392.00 \\
+3 & 23.48 & 1 & 218.10 \\
+4 & 57.38 & 5 & 1810.82 \\
+5 & 89.33 & 2 & 543.73 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\caption{Additional purchasing characteristics (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Component
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median order value
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median days between orders
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median purchases in 30 days
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Median unique products
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 241.35 & 0.00 & 0 & 17 \\
+1 & 291.20 & 78.22 & 0 & 46 \\
+2 & 322.29 & 34.19 & 1 & 92 \\
+3 & 218.10 & 0.00 & 1 & 17 \\
+4 & 309.53 & 49.72 & 0 & 78 \\
+5 & 271.86 & 88.82 & 0 & 30 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Membership Confidence (recorded evidence).}\\
+\toprule\noalign{}
+Component & Mean maximum probability & Median maximum probability \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 1.000000 & 1.000000 \\
+1 & 0.997187 & 0.999833 \\
+2 & 0.999748 & 1.000000 \\
+3 & 1.000000 & 1.000000 \\
+4 & 0.996696 & 0.999992 \\
+5 & 1.000000 & 1.000000 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\caption{Structural patterns by component (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Component
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Single-purchase customers
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Zero purchases in last 30 days
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Zero days-between-orders feature
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 100.00\% & 100.00\% & 100.00\% \\
+1 & 0.00\% & 100.00\% & 0.00\% \\
+2 & 0.00\% & 1.17\% & 0.00\% \\
+3 & 100.00\% & 0.00\% & 100.00\% \\
+4 & 0.00\% & 100.00\% & 0.00\% \\
+5 & 0.00\% & 100.00\% & 0.00\% \\
+\end{longtable}
+
+
+\section{Cross-method agreement}\label{cross-method-agreement}
+
+The Adjusted Rand Index is 0.786278 for K-Means(3) versus GMM(3), and 0.546062 for K-Means(3) versus GMM(6). The three-component methods agree substantially, whereas the six-component GMM provides a finer representation. ARI accounts for chance agreement and arbitrary numeric cluster labels. Hard clusters and posterior probabilities describe structure in the transformed data, not calibrated repurchase probabilities. The comparison does not prove business value or improved supervised performance. The structural-zero convention and correlated purchasing features can drive component separation; future stability checks across time and alternative transformations would strengthen the analysis.
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Results (recorded evidence).}\\
+\toprule\noalign{}
+Comparison & Adjusted Rand Index \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+K-Means 3 vs.~GMM 3 & 0.786278 \\
+K-Means 3 vs.~GMM 6 & 0.546062 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2667}}@{}}
+\caption{Three-Cluster Cross-Tabulation (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+K-Means cluster
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GMM component 0
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GMM component 1
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GMM component 2
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+0 & 29 & 1913 & 30 \\
+1 & 9 & 223 & 1375 \\
+2 & 756 & 0 & 7 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Results (recorded evidence).}\\
+\toprule\noalign{}
+Model & Matched-sample silhouette \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+K-Means, 3 clusters & 0.335818 \\
+GMM, 3 components & 0.316398 \\
+GMM, 6 components & 0.158099 \\
+\end{longtable}
+
+Of the 4,342 customers, 4,044 (93.14\%) received matching broad assignments under the observed correspondence between K-Means and GMM(3). The matched-sample silhouettes (0.335818, 0.316398 and 0.158099) compare the same 1,500 profiles. The earlier 0.348898 K-Means selection silhouette used another sampling procedure and should not be directly compared with these values.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/experiments/gmm-em-segmentation.md};\par\noindent \path{docs/experiments/kmeans-gmm-comparison.md}.}\par

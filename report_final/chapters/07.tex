@@ -1,0 +1,143 @@
+\chapter{Supervised Model Development and Comparison}
+\label{chap:7}
+\section{Baselines and controlled tuning}\label{baselines-and-controlled-tuning}
+
+The initial Logistic Regression, KNN and Decision Tree models share seven historical features and the same chronological partitions. Logistic Regression and KNN use StandardScaler; trees need no scaling. The initial comparison found AP 0.646751, 0.516198 and 0.612454 respectively. A limited 15-configuration search varied Logistic Regression C, KNN neighborhood size and weighting, and tree depth/leaf size. The search chose by validation AP, not by test performance. The best LR setting C=10 has almost the same AP as C=1; KNN gains markedly with 31 distance-weighted neighbors. Decision Tree improves with depth 7 and minimum leaf 50.
+
+\begin{table}[H]
+\centering\small
+\caption{All 15 recorded tuning configurations (validation).}
+\begin{tabularx}{\textwidth}{XXrrr}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{F1} \\
+\midrule
+Logistic Regression & C=10 & 0.646762 & 0.795292 & 0.571429 \\
+Logistic Regression & C=1 & 0.646762 & 0.795292 & 0.571429 \\
+Logistic Regression & C=0.1 & 0.646671 & 0.795273 & 0.570680 \\
+KNN & k=31, distance & 0.630841 & 0.778841 & 0.563976 \\
+Decision Tree & depth=7, leaf=50 & 0.625835 & 0.770011 & 0.527182 \\
+KNN & k=31, uniform & 0.621636 & 0.781082 & 0.563944 \\
+Decision Tree & depth=5, leaf=50 & 0.613763 & 0.765211 & 0.508382 \\
+Decision Tree & depth=5, leaf=20 & 0.612454 & 0.759935 & 0.521914 \\
+KNN & k=15, distance & 0.610985 & 0.762651 & 0.548284 \\
+Decision Tree & depth=7, leaf=20 & 0.605239 & 0.744542 & 0.525336 \\
+KNN & k=15, uniform & 0.592812 & 0.764631 & 0.553766 \\
+Decision Tree & depth=3, leaf=20 & 0.561453 & 0.762397 & 0.483660 \\
+Decision Tree & depth=3, leaf=50 & 0.561453 & 0.762397 & 0.483660 \\
+KNN & k=5, distance & 0.549891 & 0.721685 & 0.522015 \\
+KNN & k=5, uniform & 0.516198 & 0.721897 & 0.524115 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Official Validation Results (recorded evidence).}\\
+\toprule\noalign{}
+Metric & Logistic Regression & Decision Tree & KNN \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Samples & 9,538 & 9,538 & 9,538 \\
+Positives & 2,715 & 2,715 & 2,715 \\
+Negatives & 6,823 & 6,823 & 6,823 \\
+Average Precision & 0.646751 & 0.612454 & 0.516198 \\
+ROC-AUC & 0.795291 & 0.759935 & 0.721897 \\
+Precision & 0.630783 & 0.664200 & 0.536444 \\
+Recall & 0.522284 & 0.429834 & 0.512339 \\
+F1 & 0.571429 & 0.521914 & 0.524115 \\
+True negatives & 5,993 & 6,233 & 5,621 \\
+False positives & 830 & 590 & 1,202 \\
+False negatives & 1,297 & 1,548 & 1,324 \\
+True positives & 1,418 & 1,167 & 1,391 \\
+\end{longtable}
+
+\section{Extended model families}\label{extended-model-families}
+
+LDA with scaled features, lsqr solver and automatic shrinkage provides a linear generative comparison; QDA uses scaled features, class-specific covariance and reg\_param=0.1. Bagging, Random Forest, AdaBoost and XGBoost expand the nonlinear comparison. Recorded configurations include 200 estimators for Bagging/Random Forest/AdaBoost/XGBoost; tree-depth and regularization details appear in Appendix A. The complete leaderboard uses the best documented tuning settings for the initial three families and the documented baseline configurations for the other seven.
+
+\begin{table}[H]
+\centering\small
+\caption{Unified validation leaderboard ranked by Average Precision.}
+\begin{tabularx}{\textwidth}{rXXrrr}
+\toprule
+\textbf{Rank} & \textbf{Model} & \textbf{Config.} & \textbf{AP} & \textbf{ROC-AUC} & \textbf{F1} \\
+\midrule
+1 & Chronological Stacking & baseline & 0.667131 & 0.799138 & 0.501829 \\
+2 & Random Forest & baseline & 0.664222 & 0.795183 & 0.566838 \\
+3 & XGBoost & baseline & 0.664194 & 0.795470 & 0.550459 \\
+4 & AdaBoost & baseline & 0.653275 & 0.792886 & 0.589266 \\
+5 & Bagging & baseline & 0.651812 & 0.781328 & 0.545134 \\
+6 & Logistic Regression & tuned & 0.646751 & 0.795291 & 0.571429 \\
+7 & LDA & baseline & 0.636540 & 0.790215 & 0.525470 \\
+8 & KNN & tuned & 0.630841 & 0.778841 & 0.563976 \\
+9 & Decision Tree & tuned & 0.625835 & 0.770011 & 0.527182 \\
+10 & QDA & baseline & 0.623180 & 0.784948 & 0.495329 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Chronological Stacking architecture}\label{chronological-stacking-architecture}
+
+The meta-model receives the positive-class scores of Logistic Regression, Random Forest and XGBoost. For each chronological OOF cutoff \(t_m\), base learners are fitted on earlier training snapshots with \(t_i+60\text{ days}\leq t_m\). Their predictions for the current month form the three-column meta-training matrix. The meta Logistic Regression uses max\_iter=2000 and seed 42. After fitting the meta-model, all three base estimators are refitted on the full original training partition. Validation data do not fit any level.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[>=Stealth, node distance=7mm, every node/.style={font=\small}, b/.style={draw=BPpurple,rounded corners,fill=BPlight,align=center,minimum height=9mm}]
+\node[b,minimum width=9cm](x){Seven historical customer features};
+\node[b,below left=of x,xshift=8mm](lr){Logistic\\Regression};
+\node[b,below=of x](rf){Random\\Forest};
+\node[b,below right=of x,xshift=-8mm](xgb){XGBoost};
+\node[b,below=19mm of rf,minimum width=8cm](meta){Logistic Regression meta-classifier\\three out-of-fold probability inputs};
+\node[b,below=of meta](p){Repeat-purchase score};
+\foreach \n in {lr,rf,xgb}{\draw[->](x)--(\n);\draw[->](\n)--(meta);}\draw[->](meta)--(p);
+\end{tikzpicture}\caption{Stacking architecture. Meta-training probabilities are generated through chronological folds, not in-sample base predictions.}\end{figure}
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2143}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2143}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2857}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2857}}@{}}
+\caption{Verified Chronological Folds (recorded evidence).}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+OOF prediction month
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Latest training month
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Training rows
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+OOF rows
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+July 2010 & May 2010 & 4,604 & 2,973 \\
+August 2010 & June 2010 & 7,307 & 3,159 \\
+September 2010 & July 2010 & 10,280 & 3,321 \\
+October 2010 & August 2010 & 13,439 & 3,564 \\
+November 2010 & September 2010 & 16,760 & 3,941 \\
+December 2010 & October 2010 & 20,324 & 4,266 \\
+January 2011 & November 2010 & 24,265 & 4,342 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Meta-Model Parameters (recorded evidence).}\\
+\toprule\noalign{}
+Input & Logistic Regression coefficient \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic Regression probability & 1.397028 \\
+Random Forest probability & 2.781071 \\
+XGBoost probability & 0.019095 \\
+Intercept & -2.519383 \\
+\end{longtable}
+
+The seven folds cover July 2010 to January 2011 and generate 25,566 OOF observations. The learned coefficients are 1.397028 (LR score), 2.781071 (RF score), 0.019095 (XGBoost score), with intercept -2.519383. The XGBoost coefficient is close to zero; conditional on the other two scores, its additional linear contribution appears limited. Correlation and score scale complicate interpretation; the coefficients do not demonstrate causality.
+
+\section{Interpretation}\label{interpretation}
+
+Stacking leads validation AP at 0.667131 and ROC-AUC at 0.799138, but AdaBoost has the highest reported F1 (0.589266). The AP gain over RF is only 0.002909, so the result is not a sweeping superiority claim. Selecting Stacking is consistent with the predetermined ranking objective. At threshold 0.50, RF and AdaBoost may be preferable for objectives that emphasize recall or F1. The final selection chapter provides robustness evidence and the frozen evaluation.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/experiments/baseline-comparison.md};\par\noindent \path{docs/experiments/model-tuning.md};\par\noindent \path{docs/experiments/stacking-baseline.md};\par\noindent \path{reports/tables/unified_model_leaderboard.csv}.}\par

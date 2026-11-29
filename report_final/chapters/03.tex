@@ -1,0 +1,113 @@
+\chapter{Dataset and Exploratory Data Analysis}
+\label{chap:3}
+\section{Dataset origin and schema}\label{dataset-origin-and-schema}
+
+Online Retail II, distributed through UCI \cite{uci}, records transactions between December 2009 and December 2011. The workbook has two worksheets, Year 2009--2010 and Year 2010--2011, containing 525,461 and 541,910 rows respectively. The unit is an invoice line, not an order or a customer. The eight fields are Invoice, StockCode, Description, Quantity, InvoiceDate, Price, Customer ID and Country. Quantity and unit price define line value in GBP; customer ID and invoice support historical order aggregation.
+
+\section{Raw quality audit}\label{raw-quality-audit}
+
+Missing identifiers prevent customer-level linkage. Negative quantities, cancellation codes and non-positive prices require a purchase definition. Anomaly categories overlap, so their counts cannot be added to estimate unique invalid rows. Exact within-sheet duplicate lines are not automatically erroneous. The following table uses the recorded raw audit, prior to final cleaning.
+
+\begin{table}[H]
+\centering\small
+\caption{Original transaction quality audit (raw records).}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+\textbf{Audit category} & \textbf{Count} & \textbf{Percent} \\
+\midrule
+Total transaction rows & 1067371 & 100.00 \\
+Missing Customer ID & 243007 & 22.77 \\
+Missing Description & 4382 & 0.4100 \\
+Cancelled invoice rows & 19494 & 1.8300 \\
+Negative quantity & 22950 & 2.1500 \\
+Zero quantity & 0 & 0.0000 \\
+Negative price & 5 & 0.0000 \\
+Zero price & 6202 & 0.5800 \\
+Exact duplicates within worksheets & 12133 & 1.1400 \\
+Redundant cross-year overlap rows & 22523 & 2.1100 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Distributional behavior}\label{distributional-behavior}
+
+The raw quantity median is 3 and mean 9.94; the range extends from -80,995 to 80,995. The raw price median is GBP 2.10 and mean GBP 4.65. Its skewness of -69.165 is affected by five extreme negative accounting records, whereas positive-price skewness is +173.952. Positive paid-line values have median GBP 9.96 and mean GBP 20.13, with extreme right skew. These observations argue against treating raw means as representative customer behavior. Exploratory investigation also found matching positive and negative transactions of GBP 168,469.60 and GBP 77,183.60. This motivates a gross-purchase interpretation rather than a claim of net realized revenue.
+
+\begin{figure}[H]\centering
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/quantity_distribution.png}\caption{Quantity distribution}\end{subfigure}
+\hfill
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/price_distribution.png}\caption{Unit-price distribution}\end{subfigure}
+\caption{Quantity distribution and Unit-price distribution.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/line_value_distribution.png}
+\caption{Recorded raw and exploratory line-value distributions.}\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Recorded price-distribution comparison.}
+\begin{tabularx}{\textwidth}{Xrrrr}
+\toprule
+\textbf{Dataset} & \textbf{Count} & \textbf{Mean} & \textbf{Median} & \textbf{Skewness} \\
+\midrule
+Raw prices & 1067371 & 4.6490 & 2.1000 & -69.17 \\
+Positive prices & 1061164 & 4.8260 & 2.1000 & 173.95 \\
+Positive prices <= P99 & 1050555 & 3.1790 & 2.1000 & 2.0170 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Geographic and temporal concentration}\label{geographic-and-temporal-concentration}
+
+The raw records span 43 country categories. The UK contributes 981,330 lines (91.94\%); 5,410 of 5,942 identified customer IDs appear in UK transactions. Thirteen customer IDs appear in two countries. Country therefore cannot automatically be treated as a fixed customer attribute, and geographical concentration limits transferability.
+
+Monthly activity peaks around October and November in both years. November 2011 has 84,711 raw lines; December 2011 is incomplete. December 2010 contains 65,004 raw lines, reduced to 42,481 after correction of 22,523 redundant cross-year lines. This difference is a data quality artifact, not a business demand decline.
+
+\begin{figure}[H]\centering
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/country_distribution.png}\caption{Transaction geography}\end{subfigure}
+\hfill
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/country_customer_distribution.png}\caption{Identified customer geography}\end{subfigure}
+\caption{Transaction geography and Identified customer geography.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/monthly_transaction_activity_raw.png}
+\caption{Monthly raw transaction activity.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/monthly_activity_overlap_comparison.png}
+\caption{Monthly activity before and after the documented overlap correction.}\end{figure}
+
+\section{Exploratory customer behavior}\label{exploratory-customer-behavior}
+
+The preliminary candidate-purchase subset included 5,878 customers and 36,969 customer-invoice associations. Median frequency was three, while 4,255 customers had two or more candidate invoices (72.39\%). The most active 10\% accounted for 46.98\% of associations. These full-history statistics are descriptive, not features fed to earlier prediction cutoffs. The 72.39\% figure is not the future-target prevalence. The finalized cleaning policy yields 36,939 events, so the two counts should not be conflated.
+
+Exploratory total spending and average order value are heavily skewed. Log transformations compress the upper tail, motivating their use in clustering. Monetary distributions reflect qualifying gross activity and may still include reversal-related positive lines.
+
+\begin{figure}[H]\centering
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/customer_purchase_frequency.png}\caption{Customer purchase frequency}\end{subfigure}
+\hfill
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/customer_purchase_concentration.png}\caption{Customer concentration}\end{subfigure}
+\caption{Customer purchase frequency and Customer concentration.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/customer_monetary_distributions.png}
+\caption{Exploratory monetary distributions in original and transformed units.}\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Recorded exploratory customer monetary summary.}
+\begin{tabularx}{\textwidth}{Xrr}
+\toprule
+\textbf{Feature} & \textbf{Median} & \textbf{Mean} \\
+\midrule
+TotalGrossSpending & 869.80 & 2,965.56 \\
+AverageOrderValue & 280.99 & 386.88 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Implications}\label{implications}
+
+The raw audit supports transaction-level cleaning, event-based aggregation, explicit history boundaries, and distribution-sensitive preprocessing. Outliers are not removed merely because they are large. The next chapter defines the eligibility policy used to construct the actual prediction dataset.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/advanced_eda_findings.md};\par\noindent \path{reports/tables/data_quality_summary.csv}.}\par

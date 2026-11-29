@@ -94,3 +94,46 @@ A full development environment snapshot is provided in `requirements-lock.txt`.
 ## Project Status
 
 **
+
+
+## Final Model Deployment and Academic Deliverables
+
+The frozen Chronological Stacking configuration can be
+reconstructed and exported with:
+
+```bash
+python -m scripts.export_final_model
+```
+
+Independent inference requires no model retraining:
+
+```bash
+python -m scripts.predict \
+    --input artifacts/demo/sample_input.csv \
+    --output artifacts/demo/sample_predictions.csv
+```
+
+The exported model and its provenance metadata are available
+under `artifacts/models/`.
+
+Full deployment documentation:
+[Final Model Deployment](docs/final-model-deployment.md).
+
+### Academic Reports
+
+- [Comprehensive Report](reports/PDFs/Full%20Report%20BP.pdf)
+- [Concise Submission](reports/PDFs/Submission%20Report%20BP.pdf)
+- [Editable LaTeX Source](report_final/)
+
+Compile the comprehensive report locally:
+
+```bash
+./report_final/compile.sh
+```
+
+### Final Verification
+
+- 812 automated tests passing.
+- Model serialization round-trip verified.
+- Standalone inference verified.
+- Original frozen evaluation results preserved.

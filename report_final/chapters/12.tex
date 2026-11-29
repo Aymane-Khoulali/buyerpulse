@@ -1,0 +1,29 @@
+\chapter{Discussion, Limitations and Conclusion}
+\label{chap:12}
+\section{Answers to the research questions}\label{answers-to-the-research-questions}
+
+The preprocessing evidence demonstrates a coherent transaction-to-snapshot pipeline: confirmed cross-year duplicates are removed, valid qualifying lines are retained according to an explicit policy, and historical features and future labels are joined by unique customer-date keys. The resulting 77,165 observations span nineteen cutoffs, with 18,924 embargo rows excluded from modeling.
+
+The seven historical features provide meaningful ranking information within the available data. Stacking leads the predefined validation AP leaderboard at 0.667131 and reaches held-out AP 0.689336. However, the narrow gap over RF and XGBoost is not conclusive evidence of general superiority, and AdaBoost has a better fixed-threshold validation F1. The choice of AP is defensible for ranking but should not be confused with a business-specific decision threshold.
+
+The diagnostic analyses identify frequency and recency as leading permutation-importance features and show that missed repeat purchasers often have sparse or older histories. The threshold sensitivity analysis suggests that different operational choices may increase recall at the cost of precision. Post-selection experiments suggest that interval variability could add useful information, but their validation reuse prevents confirmatory claims.
+
+Training-only clustering identifies interpretable behavioral segments, with K-Means and GMM(3) showing substantial assignment agreement. The six-component GMM optimizes the tested BIC/AIC range but contains a small component and requires stability analysis. Clustering is complementary rather than evidence of improved predictive performance.
+
+\section{Threats to validity}\label{threats-to-validity}
+
+Internal validity: confirmed temporal boundaries and label maturity reduce leakage risk, but automated checks cannot guarantee that every source of leakage is absent. The early draft and implemented target endpoint differ; the report uses the implemented half-open convention. Positive accounting reversals and manual entries affect gross monetary meaning.
+
+Statistical conclusion validity: validation is reused across models, hyperparameters and diagnostics. Customer-clustered bootstrap addresses dependence within the available predictions but does not correct model-selection bias. The two validation months and three test months are short time windows. Differences in class prevalence complicate AP comparisons. The exploratory RF baseline differs slightly from the earlier leaderboard; only matched experiments support feature-effect comparisons.
+
+External validity: the dataset is historical, geographically concentrated and reflects one retailer. There is no evidence that the fitted model will generalize to current customers, different retailers or marketing interventions. Customer snapshots are not independent, and observed purchasing history may be truncated at the beginning of data coverage.
+
+Operational validity: the frozen threshold misses many positive snapshots. Probability calibration has not been established. Segmentation membership confidence is not repeat-purchase probability. No production intervention, cost-benefit study, deployment monitoring or causal inference is claimed.
+
+\section{Future work}\label{future-work}
+
+A future study should use new independently collected temporal holdouts, evaluate calibration and business-specific costs, investigate accounting semantics and net revenue, assess cluster stability across observation dates, compare interval-variability features under a newly frozen protocol, and explore methods for temporal drift. A live service would also need data governance and robust access controls.
+
+\section{Conclusion}\label{conclusion}
+
+BuyerPulse establishes a reproducible academic framework for 60-day repeat-purchase prediction with documented transaction processing, interpretable historical features, chronological validation, ten supervised families, complementary unsupervised analysis, a frozen final ensemble and a transparent dashboard. Its most valuable result is not a claim of universal accuracy, but the explicit separation of data availability, model selection, held-out evaluation and exploratory diagnostics. The work offers a defensible foundation for future customer analytics while making its statistical and operational limitations visible.

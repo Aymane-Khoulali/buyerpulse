@@ -1,0 +1,47 @@
+\chapter{Experimental Methodology}
+\label{chap:6}
+\section{Chronological partitioning}\label{chronological-partitioning}
+
+Nineteen monthly cutoffs extend from April 2010 through October 2011. The first cutoff has at least 90 days of dataset-level history; individual customers need only qualifying historical activity. Embargo periods exclude intermediate snapshots so preceding label windows mature before the next modeling period. Repeated customers across partitions are intentional: the prediction task concerns future states of existing customers, not exclusively new customers. Random row splitting would not reflect the deployment timeline.
+
+\begin{table}[H]
+\centering\small
+\caption{Chronological schedule. The two embargo periods contain 18,924 rows combined.}
+\begin{tabularx}{\textwidth}{XXrr}
+\toprule
+\textbf{Partition} & \textbf{Dates} & \textbf{Cutoffs} & \textbf{Rows} \\
+\midrule
+Train & Apr 2010–Jan 2011 & 10 & 32,873.00 \\
+Embargo & Feb–Mar 2011 & 2 & — \\
+Validation & Apr–May 2011 & 2 & 9,538.00 \\
+Embargo & Jun–Jul 2011 & 2 & — \\
+Test & Aug–Oct 2011 & 3 & 15,830.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=.66cm,y=1cm, font=\scriptsize]
+\fill[BPpurple!30] (0,0) rectangle (10,.7);\fill[gray!25] (10,0) rectangle (12,.7);\fill[teal!25] (12,0) rectangle (14,.7);\fill[gray!25] (14,0) rectangle (16,.7);\fill[BPnavy!25] (16,0) rectangle (19,.7);
+\node at (5,.35){Train};\node at (11,.35){Gap};\node at (13,.35){Val.};\node at (15,.35){Gap};\node at (17.5,.35){Test};
+\foreach \x/\l in {0/Apr 10,10/Feb 11,12/Apr 11,14/Jun 11,16/Aug 11,19/Nov 11}{\draw (\x,0)--(\x,-.12);\node[anchor=north,rotate=45] at (\x,-.14){\l};}
+\end{tikzpicture}\caption{Nineteen monthly observation cutoffs; gaps are excluded from fitting and scoring.}\end{figure}
+\section{Fitting, selection and scoring}\label{fitting-selection-and-scoring}
+
+Fit candidate estimators and any preprocessing exclusively on training records. Compare configurations using the 9,538 validation observations. Preprocessing such as standardization must be fitted inside each eligible training fold. The held-out test consists of 15,830 snapshots and is not a tuning dataset. The initial YAML lists three candidates and the AP metric; the later experiment records, model factories and tuning catalog specify the expanded comparison. The YAML is not presented as a complete final hyperparameter manifest.
+
+\section{Metric definitions and prevalence}\label{metric-definitions-and-prevalence}
+
+The evaluation module returns AP and ROC-AUC from continuous scores and classification metrics from the rule \(s\geq0.50\). AP summarizes ranking rather than a fixed binary decision. The evaluation framework checks common unique snapshot keys, binary labels, complete finite scores and valid probability ranges, and restricts comparative diagnostics to validation observations. For single-class cases it records undefined ROC-AUC and explicit AP conventions (0 for all negative, 1 for all positive).
+
+Positive prevalence is 38.48\% in train, 28.47\% in validation, 32.49\% in test and 26.54\% in embargo. Validation has 2,715 positives and 6,823 negatives. A majority-negative rule would miss all positives, hence accuracy alone is insufficient. AP is compared against the partition-specific prevalence reference, approximately 0.2847 on validation.
+
+\section{Temporal robustness and uncertainty}\label{temporal-robustness-and-uncertainty}
+
+Monthly AP comparisons test whether model rankings are consistent across April and May 2011. A paired customer-clustered bootstrap of finalists preserves all snapshots of a sampled customer, using 1,000 repetitions, seed 42 and 95\% percentile intervals. This estimates conditional uncertainty for recorded validation predictions, not independent future generalization; repeated selection on the same window remains a source of bias.
+
+\section{Frozen evaluation protocol}\label{frozen-evaluation-protocol}
+
+The final model, feature order, training data, random seeds, configuration and threshold are frozen before the held-out evaluation. The evaluator refits the frozen architecture using the original training partition only. No validation refit, test tuning, calibration or feature changes are authorized. Subsequent experiments remain exploratory and cannot alter the historical test result.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/model-evaluation-methodology.md};\par\noindent \path{docs/experiments/phase9-final-model-freeze.md}.}\par

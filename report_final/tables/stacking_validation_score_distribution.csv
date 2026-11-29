@@ -1,0 +1,11 @@
+score_lower,score_upper,snapshots,actual_positives,actual_negatives,observed_positive_rate,below_frozen_threshold,evaluation_partition
+0.0,0.1,161,4,157,0.024844720496894408,True,validation
+0.1,0.2,3923,421,3502,0.10731582972215141,True,validation
+0.2,0.3,2353,523,1830,0.2222694432639184,True,validation
+0.3,0.4,1027,390,637,0.379746835443038,True,validation
+0.4,0.5,688,348,340,0.5058139534883721,True,validation
+0.5,0.6,477,281,196,0.589098532494759,False,validation
+0.6,0.7,361,252,109,0.6980609418282548,False,validation
+0.7,0.8,346,300,46,0.8670520231213873,False,validation
+0.8,0.9,202,196,6,0.9702970297029703,False,validation
+0.9,1.0,0,0,0,0.0,False,validation

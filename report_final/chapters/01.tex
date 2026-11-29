@@ -1,0 +1,34 @@
+\chapter{Introduction}
+\label{chap:1}
+\section{Motivation and problem statement}\label{motivation-and-problem-statement}
+
+Transactional records provide evidence of how customers interact with a retailer, but a descriptive summary of past activity is not a forecast. BuyerPulse studies a specific decision problem: rank existing customers according to whether they will make a qualifying repeat purchase during the next 60 days. A marketing analyst could use such a ranking to prioritize a limited review or contact budget. The study does not estimate the causal effect of marketing contact, future net revenue, or customer lifetime value.
+
+The key challenge is temporal: a model that uses information unavailable at the prediction cutoff can appear accurate without being operationally valid. The project therefore links a documented cleaning policy, historical features, chronological model development and a frozen final evaluation. The data are historical transactions from a UK-based online retailer, not a contemporary multi-retailer sample \cite{uci}.
+
+\section{Research questions}\label{research-questions}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  How can overlapping worksheets, anomalous transaction lines and repeated customer observations be transformed into a valid prediction dataset?
+\item
+  How informative are seven interpretable historical purchasing features for a fixed 60-day target?
+\item
+  How do classical classifiers and ensembles compare under a shared chronological validation protocol?
+\item
+  Does chronological stacking improve the ranking metric, and what operating-point trade-offs does it introduce?
+\item
+  What customer profiles characterize missed purchases, and how do feature perturbations and additional feature sets affect validation results?
+\item
+  Can complementary unsupervised segmentation reveal useful behavioral structure without consuming future target labels?
+\end{enumerate}
+
+\section{Contributions and scope}\label{contributions-and-scope}
+
+The principal contributions are a validated transaction-to-snapshot pipeline, a ten-family supervised comparison, a label-maturity-aware stacking estimator, a pre-test freeze with held-out evaluation, training-only customer segmentation, and a diagnostic research dashboard. The study uses aggregate reproducibility evidence rather than publishing customer identifiers. The implemented software includes a Python pipeline, automated regression tests and a Streamlit application. The configuration and evidence are archived at commit \texttt{cf59c0c}.
+
+The report follows the experimental chronology: data audit and preprocessing; features and labeling; evaluation protocol; supervised and unsupervised learning; final held-out evidence; post-selection diagnostics; system implementation; limitations and conclusions. Draft documents are historical records, not final authority when later implementation evidence supersedes them.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/prediction_design.md};\par\noindent \path{docs/training-dataset-pipeline.md}.}\par
