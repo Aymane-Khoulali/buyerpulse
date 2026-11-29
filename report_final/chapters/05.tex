@@ -1,0 +1,97 @@
+\chapter{Feature Engineering and Target Construction}
+\label{chap:5}
+\section{Prediction unit and historical boundary}\label{prediction-unit-and-historical-boundary}
+
+Each observation is a unique pair \((c,t)\) of customer and monthly observation cutoff at midnight. Eligibility requires at least one qualifying purchase strictly before \(t\). The target is
+
+\[y_{c,t}=\mathbb I\{\exists\tau: t\leq\tau<t+60\,\mathrm{days},\ \tau\in\mathcal P_c\}.\]
+
+The implemented half-open interval supersedes the original prediction-design draft, which used different endpoint wording. Transactions exactly at the cutoff belong to the future window, not the features; the endpoint is excluded. The window is labeled only if the complete horizon is observable. The source coverage boundary is 2011-12-09 12:50:00, the latest timestamp in the overlap-adjusted source, not independent proof of uninterrupted collection.
+
+\section{Seven historical predictors}\label{seven-historical-predictors}
+
+Let \(\tau_1\leq\ldots\leq\tau_m<t\) denote the chronological qualifying event timestamps of a customer; let \(v_i\) be event gross value. The feature vector is ordered exactly as the frozen model requires.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{recency\_days}: \((t-\tau_m)\) in elapsed days, including fractional days.
+\item
+  \texttt{frequency}: \(m\), the number of qualifying historical events.
+\item
+  \texttt{monetary}: \(\sum_{i=1}^{m}v_i\), gross qualifying value in GBP.
+\item
+  \texttt{average\_order\_\allowbreak{}value}: \(m^{-1}\sum_i v_i\).
+\item
+  \texttt{avg\_days\_\allowbreak{}between\_\allowbreak{}orders}: \((m-1)^{-1}\sum_{i=2}^m(\tau_i-\tau_{i-1})\) in days for \(m>1\); otherwise zero.
+\item
+  \texttt{purchase\_\allowbreak{}frequency\_30d}: number of event timestamps in \([t-30\text{ days},t)\).
+\item
+  \texttt{unique\_products}: cardinality of normalized StockCodes in qualifying lines strictly before the cutoff.
+\end{enumerate}
+
+Product identifiers are stripped strings; integer and equivalent string codes are unified. Missing or blank codes are rejected. Manual M remains included. Zero average interval for a single event means insufficient history, not necessarily simultaneous or regular purchases. Zero recent frequency represents no event in the specified window.
+
+\section{Validated feature assembly}\label{validated-feature-assembly}
+
+Features and targets are generated separately and joined on the two snapshot keys. The full 77,165-row dataset contains eleven columns (two keys, seven predictors, one target and partition), no missing values and no duplicate keys. It has 25,531 positive and 51,634 negative snapshots across all partitions, including embargo. There are 26,910 single-purchase snapshots and 57,900 with zero recent purchases. Product diversity has median 36 and mean 63.42; the normalized source contains 4,630 distinct StockCodes. Full-history exploratory aggregates are never substituted for cutoff-specific inputs.
+
+\section{Distribution statistics by development partition}\label{distribution-statistics-by-development-partition}
+
+The mean, variance and median tables are derived from the recorded feature statistics. Large differences in scale and right tails motivate standardization where relevant. The validation rows are descriptive only; their statistics do not fit preprocessing parameters.
+
+\begin{table}[H]
+\centering\small
+\caption{Recorded training and validation feature moments.}
+\begin{tabularx}{\textwidth}{XXrrr}
+\toprule
+\textbf{Partition} & \textbf{Feature} & \textbf{Mean} & \textbf{Variance} & \textbf{Median} \\
+\midrule
+train & recency\_days & 81.27 & 6,283.93 & 53.49 \\
+train & frequency & 3.6298 & 41.32 & 2.0000 \\
+train & monetary & 1,674.55 & 52,094,657.33 & 594.21 \\
+train & average\_order\_\allowbreak{}value & 380.18 & 246,462.34 & 291.50 \\
+train & avg\_days\_\allowbreak{}between\_\allowbreak{}orders & 35.38 & 2,402.67 & 18.65 \\
+train & purchase\_\allowbreak{}frequency\_30d & 0.4818 & 1.1014 & 0.0000 \\
+train & unique\_products & 53.89 & 5,373.40 & 32.00 \\
+validation & recency\_days & 153.87 & 16,106.38 & 137.44 \\
+validation & frequency & 4.9685 & 89.69 & 3.0000 \\
+validation & monetary & 2,293.81 & 101,468,978.62 & 731.06 \\
+validation & average\_order\_\allowbreak{}value & 375.50 & 266,906.77 & 282.89 \\
+validation & avg\_days\_\allowbreak{}between\_\allowbreak{}orders & 52.80 & 4,590.57 & 33.35 \\
+validation & purchase\_\allowbreak{}frequency\_30d & 0.2530 & 0.4505 & 0.0000 \\
+validation & unique\_products & 67.98 & 8,771.38 & 39.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The seven saved distribution plots show the range and skewness of the actual development snapshots. A shift between partitions may reflect changing customer composition, accumulation of historical activity, or seasonal patterns; it is not automatically evidence of model failure.
+
+\begin{figure}[H]\centering
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/feature_distribution_recency_days.png}\caption{Recency}\end{subfigure}
+\hfill
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/feature_distribution_frequency.png}\caption{Frequency}\end{subfigure}
+\caption{Recency and Frequency.}\end{figure}
+
+\begin{figure}[H]\centering
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/feature_distribution_monetary.png}\caption{Monetary value}\end{subfigure}
+\hfill
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/feature_distribution_average_order_value.png}\caption{Average order value}\end{subfigure}
+\caption{Monetary value and Average order value.}\end{figure}
+
+\begin{figure}[H]\centering
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/feature_distribution_avg_days_between_orders.png}\caption{Average purchase interval}\end{subfigure}
+\hfill
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/eda/feature_distribution_purchase_frequency_30d.png}\caption{Recent purchase frequency}\end{subfigure}
+\caption{Average purchase interval and Recent purchase frequency.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/feature_distribution_unique_products.png}
+\caption{Historical product diversity across development partitions.}\end{figure}
+
+\section{Integrity and reproducibility}\label{integrity-and-reproducibility}
+
+The generated data are Git-ignored. The reference exported CSV has SHA-256 \texttt{c68b73c3c53e8d7e986a5dce9863747e71372acd7d65c6c86ef6d6b96bb9b16a}. The hash refers to the exact exported bytes; different software or numeric formatting can change the hash without changing logical content. The builder explicitly protects existing outputs unless overwrite is requested. The report includes only aggregates, not customer-level feature rows.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/target-labeling-methodology.md};\par\noindent \path{docs/evidence/historical-rfm-validation.md};\par\noindent \path{docs/evidence/purchase-behavior-validation.md};\par\noindent \path{docs/evidence/product-diversity-validation.md}.}\par

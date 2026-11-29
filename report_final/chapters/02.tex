@@ -1,0 +1,75 @@
+\chapter{Background and Related Work}
+\label{chap:2}
+\section{Customer behavior and RFM}\label{customer-behavior-and-rfm}
+
+Recency, frequency and monetary value summarize different dimensions of transaction history. RFM and customer-base analysis are related to customer value research \cite{fader}. A repeat-purchase classifier, however, predicts a fixed-horizon event rather than a lifetime monetary value. Churn, segmentation and repeat purchasing are not interchangeable objectives. BuyerPulse extends RFM with order value, inter-order interval, recent activity and product diversity.
+
+\section{Supervised statistical learning}\label{supervised-statistical-learning}
+
+Let \(\mathcal D=\{(\mathbf x_i,y_i)\}_{i=1}^n\), \(y_i\in\{0,1\}\). A classifier outputs a score \(s_i\) and predicts \(\hat y_i=\mathbb{I}(s_i\geq\theta)\). A score interpreted as a probability is not necessarily calibrated. The distinction between ranking and operating-point decisions is central to this study. Classical algorithms are described in \cite{hastie,james}.
+
+\subsection{Logistic Regression}\label{logistic-regression}
+
+A linear probabilistic model uses \(s(\mathbf x)=\sigma(\beta_0+\boldsymbol\beta^T\mathbf x)\), where \(\sigma(z)=1/(1+e^{-z})\). The negative Bernoulli log-likelihood is commonly combined with a penalty such as \(\lambda\|\boldsymbol\beta\|_2^2\). Regularization controls coefficient magnitude but cannot remove the linear-logit assumption. Scaling is fitted on training observations only.
+
+\subsection{K-Nearest Neighbors (KNN)}\label{k-nearest-neighbors-knn}
+
+KNN estimates a local positive fraction among the \(k\) closest training examples \cite{cover}. Euclidean distance is \(d(\mathbf x,\mathbf z)=\sqrt{\sum_j(x_j-z_j)^2}\). With weights \(w_i\), the estimate is \(\sum_{i\in N_k}w_i y_i/\sum_{i\in N_k}w_i\). Neighborhood size and feature scale strongly influence behavior; standardization is therefore important.
+
+\subsection{Decision Tree}\label{decision-tree}
+
+Classification trees divide the input space by recursive feature-threshold splits \cite{cart}. Gini impurity at a node is \(G=1-\sum_k p_k^2\). The chosen split reduces the weighted impurity of its children. Trees capture nonlinear interactions but may be unstable; depth and leaf-size restrictions regulate complexity.
+
+\subsection{Linear and Quadratic Discriminant Analysis}\label{linear-and-quadratic-discriminant-analysis}
+
+LDA assumes class-conditional Gaussian distributions with common covariance \(\Sigma\). The discriminant function is
+
+\[\delta_k(x)=x^T\Sigma^{-1}\mu_k-\tfrac12\mu_k^T\Sigma^{-1}\mu_k+\log\pi_k.\]
+
+QDA uses distinct covariance matrices, yielding
+
+\[\delta_k(x)=-\tfrac12\log|\Sigma_k|-\tfrac12(x-\mu_k)^T\Sigma_k^{-1}(x-\mu_k)+\log\pi_k.\]
+
+The predicted class maximizes the discriminant. QDA is more flexible but estimates more parameters. Skewed monetary data and structural zeros weaken Gaussian assumptions, making the empirical comparison valuable.
+
+\section{Ensemble methods}\label{ensemble-methods}
+
+\subsection{Bagging and Random Forest}\label{bagging-and-random-forest}
+
+Bagging averages predictions of models fitted to bootstrap samples \cite{bagging}. Random Forest additionally randomizes candidate split features to reduce correlation between trees \cite{rf}. For \(B\) estimators, an aggregate score is \(B^{-1}\sum_{b=1}^B s_b(x)\). Correlation limits the variance reduction achievable from aggregation.
+
+\subsection{AdaBoost}\label{adaboost}
+
+Classical binary AdaBoost sequentially emphasizes difficult observations \cite{ada}. For labels encoded as \(\{-1,+1\}\), a weak learner with weighted error \(\epsilon_m\) has coefficient \(\alpha_m=\frac12\log((1-\epsilon_m)/\epsilon_m)\); weights are updated proportionally to \(w_i\exp(-\alpha_m y_i h_m(x))\). This is a theoretical formulation, not a claim that the installed implementation exposes these exact update constants. Boosting may be sensitive to noisy observations.
+
+\subsection{XGBoost}\label{xgboost}
+
+Gradient boosting constructs an additive tree score and optimizes a regularized loss \cite{xgb}. A representative objective is
+
+\[\mathcal J=\sum_i \ell(y_i,F(x_i))+\sum_m\left(\gamma T_m+\tfrac12\lambda\|w_m\|^2\right).\]
+
+Tree depth, learning rate, regularization and subsampling control complexity. Unlike bagging, the learners are constructed sequentially.
+
+\subsection{Stacked generalization}\label{stacked-generalization}
+
+Stacking learns a second-level predictor from base-model predictions \cite{stack}. Training that second level on in-sample predictions can overstate model quality. Out-of-fold predictions address that concern, but temporal data require chronological rather than shuffled folds. BuyerPulse's stack combines Logistic Regression, Random Forest and XGBoost with a Logistic Regression meta-classifier.
+
+\section{Unsupervised learning}\label{unsupervised-learning}
+
+K-Means minimizes \(\sum_{k=1}^K\sum_{i\in C_k}\|x_i-\mu_k\|^2\) by alternating assignments and centroid updates \cite{kmeans}. A Gaussian Mixture Model (GMM) instead represents a density \(p(x)=\sum_k\pi_k\mathcal N(x\mid\mu_k,\Sigma_k)\), with \(\pi_k\geq0\) and \(\sum_k\pi_k=1\) \cite{bishop}. The Expectation-Maximization algorithm alternates posterior responsibility estimation and parameter updates \cite{em}:
+
+\[r_{ik}=\frac{\pi_k\mathcal N(x_i\mid\mu_k,\Sigma_k)}{\sum_j\pi_j\mathcal N(x_i\mid\mu_j,\Sigma_j)},\quad N_k=\sum_i r_{ik}.\]
+
+\[\pi_k=N_k/n,\quad \mu_k=N_k^{-1}\sum_i r_{ik}x_i.\]
+
+For full covariance, \(\Sigma_k=N_k^{-1}\sum_i r_{ik}(x_i-\mu_k)(x_i-\mu_k)^T\). EM can converge to local optima. K-Means produces hard assignments, whereas GMM provides probabilistic component responsibilities. The silhouette coefficient \(s_i=(b_i-a_i)/\max(a_i,b_i)\) compares average within-cluster and nearest other-cluster distance \cite{silhouette}. AIC \(=2q-2\log\hat L\) and BIC \(=q\log n-2\log\hat L\) penalize model complexity \cite{aic,bic}. These criteria answer different questions and should not be equated with supervised accuracy.
+
+\section{Temporal validation and metrics}\label{temporal-validation-and-metrics}
+
+Data leakage occurs when model development uses information unavailable under the intended prediction protocol \cite{leakage}. Chronological partitioning, strictly historical inputs and label maturation mitigate this risk. Repeated validation comparisons can still induce selection bias \cite{selection}. Multiple snapshots of one customer also introduce dependence.
+
+The confusion matrix contains true positives (TP), false positives (FP), true negatives (TN) and false negatives (FN). Precision \(P=TP/(TP+FP)\), recall \(R=TP/(TP+FN)\) and \(F_1=2PR/(P+R)\) evaluate a fixed decision threshold. ROC-AUC summarizes discrimination across thresholds \cite{roc}. Precision--recall analysis is useful for a minority positive class \cite{pr,saito}. Average Precision is the non-interpolated recall-weighted sum \(\mathrm{AP}=\sum_n(R_n-R_{n-1})P_n\), not necessarily trapezoidal PR-AUC. Positive prevalence approximates the random-ranking AP reference. A high AP need not imply high F1 at a given threshold.
+
+\section{Interpretation and research positioning}\label{interpretation-and-research-positioning}
+
+Permutation importance measures the decrease in evaluation score after perturbing a feature; correlated features can share information. A random-noise control provides an empirical comparison for small improvements, while ablation evaluates changes to input representations. Neither method identifies causal effects. BuyerPulse combines established algorithms and evaluation ideas rather than claiming a novel universal classifier. Its distinctive contribution is their integration into a reproducible temporal retail case study.

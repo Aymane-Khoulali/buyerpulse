@@ -1,0 +1,30 @@
+{
+  "model": "Chronological Stacking",
+  "artifact_role": "Reconstruction of frozen configuration",
+  "prediction_horizon_days": 60,
+  "threshold": 0.5,
+  "features": [
+    "recency_days",
+    "frequency",
+    "monetary",
+    "average_order_value",
+    "avg_days_between_orders",
+    "purchase_frequency_30d",
+    "unique_products"
+  ],
+  "training_rows": 32873,
+  "training_start": "2010-04-01",
+  "training_end": "2011-01-01",
+  "training_partition": "train",
+  "random_state": 42,
+  "dataset_sha256": "c68b73c3c53e8d7e986a5dce9863747e71372acd7d65c6c86ef6d6b96bb9b16a",
+  "model_sha256": "81c6e05147729747e0265d3ce108fa9d8758d67a0504cc21f0e68ccef3433124",
+  "python_version": "3.12.15",
+  "packages": {
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.4.1",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0"
+  }
+}

@@ -1,0 +1,94 @@
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,left=2.6cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.10}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,tabularx,longtable,float,caption,subcaption}
+\usepackage{calc,csquotes}
+\usepackage{xcolor}
+\definecolor{BPnavy}{HTML}{172A4C}
+\definecolor{BPpurple}{HTML}{7057BC}
+\definecolor{BPlight}{HTML}{F2F4F9}
+\definecolor{BPcream}{HTML}{F7F4ED}
+\definecolor{BPdeep}{HTML}{162640}
+\definecolor{BPlavender}{HTML}{9576D0}
+\definecolor{BPsubtle}{HTML}{63718B}
+\definecolor{BPpanel}{HTML}{EEE8F7}
+\usepackage{tcolorbox,titlesec,enumitem,fancyhdr,tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[backend=biber,style=ieee,sorting=none,maxbibnames=6]{biblatex}
+\addbibresource{references.bib}
+\usepackage[colorlinks=true,linkcolor=BPnavy,citecolor=BPpurple,urlcolor=BPpurple]{hyperref}
+\hypersetup{pdftitle={BuyerPulse - Final Academic Report},pdfauthor={Aymane Khoulali and Ghizlane Chahid}}
+\usepackage{bookmark}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\textcolor{BPsubtle}{BuyerPulse}}
+\fancyhead[R]{\small\textcolor{BPsubtle}{Final Academic Report}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{BPnavy}}{\large\chaptertitlename\ \thechapter}{6pt}{\huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+\titleformat{\section}{\Large\bfseries\color{BPnavy}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{BPnavy}}{\thesubsection}{.7em}{}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=5pt}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setlength{\emergencystretch}{5em}
+\urlstyle{same}
+\setlength{\parskip}{3pt}
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTpre}{4pt}
+\setlength{\LTpost}{4pt}
+\setlength{\parindent}{0pt}
+\newtcolorbox{researchbox}[1]{colback=BPlight,colframe=BPpurple,title={#1},fonttitle=\bfseries,boxrule=.6pt,arc=2mm}
+\begin{document}
+\newgeometry{top=1.2cm,bottom=1.2cm,left=2.8cm,right=2.6cm}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\pagecolor{BPcream}\thispagestyle{empty}\centering\setstretch{1.0}
+\vspace*{.1cm}
+\noindent\colorbox{BPdeep}{\begin{minipage}{.94\textwidth}\centering\vspace{.3cm}
+\begin{minipage}[c]{.47\linewidth}\centering\includegraphics[width=\linewidth,height=1.45cm,keepaspectratio]{figures/uir_engineering.png}\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}\centering\includegraphics[width=\linewidth,height=1.45cm,keepaspectratio]{figures/uir_esin.png}\end{minipage}
+\par\vspace{.25cm}{\color{BPlavender}\rule{.75\linewidth}{.5pt}}\par\vspace{.15cm}
+\includegraphics[width=.54\linewidth,height=1.05cm,keepaspectratio]{figures/ticlab.png}\par\vspace{.3cm}\end{minipage}}
+\par\vspace{.65cm}{\small\bfseries\color{BPsubtle} UNIVERSIT\'E INTERNATIONALE DE RABAT\par}
+\vfill
+{\small\bfseries\color{BPpurple} FINAL ACADEMIC PROJECT REPORT\par}\vspace{.4cm}
+{\fontsize{43}{49}\selectfont\bfseries\color{BPdeep}BuyerPulse\par}\vspace{.25cm}
+{\color{BPlavender}\rule{.42\textwidth}{1.6pt}\par}\vspace{.4cm}
+{\LARGE\bfseries\color{BPdeep}Predicting Customer Repeat Purchases\\Using Machine Learning\par}\vspace{.45cm}
+{\normalsize\color{BPsubtle}A Leakage-Aware Framework with Chronological Validation,\\Ensemble Learning, and Explainable Customer Analytics\par}
+\vspace{.65cm}
+\begin{tcolorbox}[width=.8\textwidth,colback=BPpanel,colframe=BPpanel,boxrule=0pt,arc=2mm]\centering\textbf{Machine Learning Project}\\[.1cm]Computer Engineering\\Big Data and Artificial Intelligence\end{tcolorbox}
+\vfill
+{\small\bfseries\color{BPpurple} PREPARED BY\par}\vspace{.18cm}
+{\large\bfseries\color{BPdeep} Aymane Khoulali\\[.08cm] Ghizlane Chahid\par}
+\vspace{.5cm}{\small\bfseries\color{BPpurple} SUPERVISED BY\par}\vspace{.18cm}
+{\large\bfseries\color{BPdeep}Dr. Youness Moukafih\par}
+\vspace{.5cm}{\color{BPlavender}\rule{.3\textwidth}{.5pt}\par}\vspace{.15cm}
+{\small\color{BPsubtle}Academic Year 2026--2027\par}
+\vspace{.2cm}
+\end{titlepage}
+\nopagecolor\restoregeometry\setstretch{1.10}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\chapter*{Abstract}\addcontentsline{toc}{chapter}{Abstract}
+BuyerPulse investigates whether historical customer purchasing behavior can predict a qualifying repeat purchase within a 60-day horizon. The project uses UCI Online Retail II and transforms 1,067,371 raw transaction lines into 791,014 qualifying paid lines, 36,939 purchase events, and 77,165 customer-date snapshots. Seven historical features are evaluated under a chronological protocol with embargo periods. Ten supervised model families are compared using Average Precision (AP) as the primary selection metric. A Chronological Stacking ensemble combines Logistic Regression, Random Forest, and XGBoost through a Logistic Regression meta-classifier trained on seven forward-chaining, label-maturity-aware folds. The frozen model achieves validation AP 0.667131 and held-out AP 0.689336, with held-out ROC-AUC 0.800397, precision 0.778978, recall 0.364573, and F1 0.496689 at threshold 0.50. Complementary training-only clustering compares K-Means and Gaussian Mixture Models. Diagnostics examine monthly robustness, customer-clustered uncertainty, permutation importance, random noise, false negatives, threshold sensitivity, and exploratory feature additions. An eight-page Streamlit dashboard communicates aggregate findings. The study demonstrates useful historical ranking performance while documenting limited recall, validation reuse, changing prevalence, and the need for independent prospective evaluation.\par\medskip
+\textbf{Keywords:} repeat-purchase prediction; customer analytics; temporal validation; Average Precision; stacking; RFM; segmentation; explainability.
+\chapter*{Executive Research Summary}\addcontentsline{toc}{chapter}{Executive Research Summary}
+\begin{researchbox}{Research objective}Rank existing customers by the probability of a qualifying repeat purchase in the next 60 days, using strictly historical information.\end{researchbox}
+\begin{table}[H]\centering\caption{Dataset and scope}\begin{tabular}{lr}\toprule Quantity & Value\\\midrule Raw lines & 1,067,371\\ Overlap removed & 22,523\\ Qualifying lines & 791,014\\ Purchase events & 36,939\\ Customer snapshots & 77,165\\ Historical features & 7\\ Supervised families & 10\\\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\caption{Frozen model performance at threshold 0.50}\begin{tabular}{lrr}\toprule Metric & Validation & Held-out test\\\midrule AP & 0.667131 & 0.689336\\ ROC-AUC & 0.799138 & 0.800397\\ Precision & 0.742424 & 0.778978\\ Recall & 0.379006 & 0.364573\\ F1 & 0.501829 & 0.496689\\\bottomrule\end{tabular}\end{table}
+The frozen model leads the validation ranking metric but is conservative at its fixed threshold. AdaBoost leads the reported validation F1 comparison. Subsequent threshold and feature experiments are exploratory and do not replace the final model. Higher test prevalence partly complicates comparison of validation and test AP.
+\setcounter{tocdepth}{1}
+{\small\setstretch{1.0}\tableofcontents\listoffigures\listoftables}
+\clearpage\pagenumbering{arabic}
+\input{chapters/01}\input{chapters/02}\input{chapters/03}\input{chapters/04}\input{chapters/05}\input{chapters/06}\input{chapters/07}\input{chapters/08}\input{chapters/09}\input{chapters/10}\input{chapters/11}\input{chapters/12}
+\appendix\input{appendices}
+\printbibliography[heading=bibintoc,title={References}]
+\end{document}

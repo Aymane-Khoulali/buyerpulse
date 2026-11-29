@@ -1,0 +1,92 @@
+\chapter{Software Architecture, Dashboard and Reproducibility}
+\label{chap:11}
+\section{Repository organization}\label{repository-organization}
+
+The implementation separates ingestion and cleaning, event and feature construction, temporal labeling, model factories, stacking, evaluation and experimental scripts. The canonical data builder is \texttt{scripts/build\_training\_dataset.py}; the final estimator lives in \texttt{src/stacking.py} and the final evaluator in \texttt{src/final\_evaluation.py}. The evaluation module \texttt{src/evaluate.py} is independent of any estimator. The shared configuration \texttt{configs/config.yaml} records project-level settings and initial candidates; actual fitted settings are documented in model factories and experiment reports. No complete JSON hyperparameter file is claimed, although the catalogs contain serialized configuration values.
+
+\section{Dashboard design and functionality}\label{dashboard-design-and-functionality}
+
+The eight-page Streamlit dashboard reads aggregate CSV tables and PNG figures. It does not serve live customer-level scoring or retrain the frozen classifier. The design uses a branded sidebar, institutional logos and consistent navy/lavender visual identity. Its pages provide an overview; dataset explorer; model leaderboard; feature analytics; explainability; error investigation; ML experiments; and research methodology. Metric switching exposes differences between AP, ROC-AUC and F1. Threshold interactions display precomputed validation scenarios. Users can inspect distributions, ablations and the aggregate evidence library without accessing raw customer records.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.44\textheight,keepaspectratio]{figures/dashboard/overview_final.png}\caption{Final BuyerPulse Overview dashboard showing the institutional branding, navigation, research performance indicators and classification results.}\end{figure}
+\section{Testing and development evidence}\label{testing-and-development-evidence}
+
+At commit \texttt{cf59c0c}, the terminal record reported 805 passing tests in 11.25 seconds. Eight pages passed manual checks. Four added permanent dashboard tests check Overview rendering, navigation registration, required assets and frozen validation counts. The Streamlit AppTest runner directly verified the Overview (zero exceptions, two charts and eight page links); its file-based switch\_page interface did not support callable page targets. Thus all-page rendering is manual evidence, not an automated end-to-end claim. The audit confirmed 16 required tables, seven specified figures and four SVG brand assets. Temporary development backups were excluded from the commit.
+
+\section{Reproduction procedure}\label{reproduction-procedure}
+
+Install Python 3.12 and the dependencies pinned in requirements.txt. Obtain the UCI workbook separately and place it at \texttt{data/raw/online\_retail\_II.xlsx}. From the repository root, the documented workflow is:
+
+\begin{verbatim}
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python scripts/build_training_dataset.py
+python -m pytest -q
+python -m streamlit run app/dashboard.py
+\end{verbatim}
+
+The builder refuses accidental overwrite. Regeneration is not required for dashboard viewing when the committed aggregate tables and figures exist. Reproducing exploratory analyses uses the dedicated scripts; it must not re-open test-set selection. The final evaluation is a historical recorded result, and report generation itself does not rerun that evaluation. The source package includes the original aggregate tables and methodology documents for auditability.
+
+\section{Data protection and engineering limitations}\label{data-protection-and-engineering-limitations}
+
+Raw workbook and customer-level derived CSVs are excluded from Git. Aggregate reports avoid publishing identifiers or individual scores. The dashboard is a research presentation tool rather than a hardened production deployment. A deployment would require contemporary data, external validation, drift monitoring, explicit access control, calibration assessment and an independently chosen operational threshold.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{app/dashboard.py};\par\noindent \path{tests/test_dashboard.py};\par\noindent \path{docs/training-dataset-pipeline.md};\par\noindent \path{requirements.txt}.}\par
+\par\medskip\textbf{Submission readiness.} The course guidelines request an end-to-end training entry point and a separate inference script that loads a saved model. The supplied evidence archive excludes root-level entry points and model binaries, so their independent execution cannot be verified from this archive. Check the final repository and README against those requirements before submission.
+
+
+\section{Final Model Persistence and Independent Inference}
+
+Following the research evaluation, the original frozen
+Chronological Stacking configuration was reconstructed
+using the 32,873 observations belonging exclusively to
+the chronological training partition.
+
+The original seven-feature representation, 60-day
+prediction horizon, random state and classification
+threshold of 0.50 were preserved.
+
+The fitted classifier was serialized using Joblib,
+producing an artifact of approximately 2~MB.
+Associated JSON metadata records the dataset checksum,
+artifact checksum, feature schema, training period
+and software dependency versions.
+
+A serialization round-trip check confirmed prediction
+consistency before and after reloading the reconstructed
+classifier. This check does not establish numerical
+identity with the original historically fitted model.
+
+An independent command-line inference interface was
+implemented to accept the original seven numerical
+features and generate positive-class scores and
+binary predictions without fitting a model.
+
+\begin{table}[H]
+\centering
+\caption{Standalone inference on synthetic customer profiles}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Synthetic profile} &
+\textbf{Score} &
+\textbf{Prediction} \\
+\midrule
+Frequent and recent & 0.760366 & 1 \\
+Occasional & 0.324602 & 0 \\
+Inactive & 0.141579 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These synthetic predictions demonstrate software
+functionality rather than generalization performance
+or probability calibration.
+
+Seven additional inference tests were introduced,
+bringing the complete automated test suite to
+812 passing tests on November 29, 2026.
+The recorded execution time was 10.74 seconds.
+
+No additional held-out evaluation was performed,
+and the frozen research results remain unchanged.

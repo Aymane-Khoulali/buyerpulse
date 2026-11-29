@@ -1,0 +1,273 @@
+\chapter{Explainability, Error Analysis and Exploratory Experiments}
+\label{chap:10}
+\section{Baseline temporal and behavioral diagnostics}\label{baseline-temporal-and-behavioral-diagnostics}
+
+Before final selection, the three initial baselines were evaluated separately in April and May 2011. Validation prevalence increases from 27.82\% to 29.10\%. Logistic Regression leads in both months, followed by Decision Tree and KNN. Higher May AP is not proof of intrinsic improvement. Quantile-based error grouping reveals that inactive customers are difficult to identify: for Logistic Regression the false-negative rate increases from 23.53\% in the lowest-recency group to 99.07\% in the highest-recency group. Repeated feature values can collapse quantile bins.
+
+\begin{longtable}[]{@{}lrrrr@{}}
+\caption{Validation Distribution (recorded evidence).}\\
+\toprule\noalign{}
+Month & Samples & Positives & Negatives & Prevalence \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+April 2011 & 4,716 & 1,312 & 3,404 & 27.82\% \\
+May 2011 & 4,822 & 1,403 & 3,419 & 29.10\% \\
+Total & 9,538 & 2,715 & 6,823 & 28.47\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Average Precision (recorded evidence).}\\
+\toprule\noalign{}
+Model & April AP & May AP & May - April \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic Regression & 0.635530 & 0.658085 & +0.022555 \\
+Decision Tree & 0.599884 & 0.625862 & +0.025978 \\
+KNN & 0.501560 & 0.531134 & +0.029574 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{AP Above Random-Ranking Reference (recorded evidence).}\\
+\toprule\noalign{}
+Model & April & May \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic Regression & 0.357328 & 0.367127 \\
+Decision Tree & 0.321682 & 0.334904 \\
+KNN & 0.223358 & 0.240176 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{ROC-AUC (recorded evidence).}\\
+\toprule\noalign{}
+Model & April & May \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic Regression & 0.788560 & 0.802037 \\
+Decision Tree & 0.750960 & 0.769202 \\
+KNN & 0.718289 & 0.725713 \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{False-Positive and False-Negative Analysis (recorded evidence).}\\
+\toprule\noalign{}
+Model & False positives & False negatives \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Logistic Regression & 830 & 1,297 \\
+Decision Tree & 590 & 1,548 \\
+KNN & 1,202 & 1,324 \\
+\end{longtable}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/robustness/monthly_average_precision.png}
+\caption{Monthly AP of the original baselines.}\end{figure}
+
+\begin{figure}[H]\centering
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/robustness/recency_days_error_rates.png}\caption{Recency-related error rates}\end{subfigure}
+\hfill
+\begin{subfigure}[t]{.48\textwidth}\centering\includegraphics[width=\linewidth,height=.34\textheight,keepaspectratio]{figures/robustness/frequency_error_rates.png}\caption{Frequency-related error rates}\end{subfigure}
+\caption{Recency-related error rates and Frequency-related error rates.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/robustness/monetary_error_rates.png}
+\caption{Behavioral error rates by historical monetary value.}\end{figure}
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{Recency (recorded evidence).}\\
+\toprule\noalign{}
+Recency interval, days & False-negative rate \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Approximately 0--42 & 23.53\% \\
+Approximately 42--137 & 51.72\% \\
+Approximately 137--214 & 91.12\% \\
+Approximately 214--516 & 99.07\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrrr@{}}
+\caption{Purchase Frequency (recorded evidence).}\\
+\toprule\noalign{}
+Historical frequency & LR FNR & Tree FNR & KNN FNR \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1--3 purchases & 99.31\% & 100.00\% & 83.45\% \\
+4--5 purchases & 75.93\% & 75.46\% & 66.44\% \\
+6 or more purchases & 7.82\% & 25.23\% & 22.27\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Monetary Value (recorded evidence).}\\
+\toprule\noalign{}
+Historical monetary interval & FNR & FPR \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Approximately 3--310 & 99.20\% & 0.05\% \\
+Approximately 310--731 & 96.45\% & 0.95\% \\
+Approximately 731--1,879 & 71.10\% & 13.35\% \\
+Above approximately 1,879 & 12.30\% & 57.51\% \\
+\end{longtable}
+
+\begin{longtable}[]{@{}lrr@{}}
+\caption{Monthly Behavioral Consistency (recorded evidence).}\\
+\toprule\noalign{}
+Customer group & April FNR & May FNR \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Lowest-frequency group & 99.68\% & 99.55\% \\
+Highest-frequency group & 8.06\% & 7.60\% \\
+Lowest-monetary group & 99.23\% & 99.15\% \\
+Highest-monetary group & 13.55\% & 11.22\% \\
+\end{longtable}
+
+\section{Permutation importance of the frozen stack}\label{permutation-importance-of-the-frozen-stack}
+
+Five validation permutations per feature (seed 42) measure the AP drop when one input is disrupted. Frequency and recency dominate, followed by historical purchase interval. Average order value has a near-zero mean drop; the other purchasing signals have smaller positive drops. Correlated inputs can substitute for one another; the ranking does not justify causal statements or removal without a separately controlled experiment.
+
+\begin{table}[H]
+\centering\small
+\caption{Validation permutation importance (five repeats).}
+\begin{tabularx}{\textwidth}{rXrr}
+\toprule
+\textbf{Rank} & \textbf{Feature} & \textbf{Mean AP drop} & \textbf{SD} \\
+\midrule
+1 & frequency & 0.088584 & 0.004185 \\
+2 & recency\_days & 0.080808 & 0.003880 \\
+3 & avg\_days\_\allowbreak{}between\_\allowbreak{}orders & 0.024857 & 0.002044 \\
+4 & monetary & 0.007035 & 0.001856 \\
+5 & unique\_products & 0.003678 & 0.000845 \\
+6 & purchase\_\allowbreak{}frequency\_30d & 0.003225 & 0.001385 \\
+7 & average\_order\_\allowbreak{}value & 0.000155 & 0.000479 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/stacking_permutation_importance.png}
+\caption{Recorded permutation-importance chart.}\end{figure}
+
+\section{Random-noise negative control}\label{random-noise-negative-control}
+
+A separate Random Forest experiment adds an independently generated noise feature for five seeds. The augmented model shows small positive AP changes despite noise containing no intended signal, from approximately 0.000364 to 0.001969. Permuting the noise feature yields near-zero or occasionally negative importance. The experiment supplies context for tiny AP changes; it does not establish a formal significance threshold or prove absence of overfitting.
+
+\begin{table}[H]
+\centering\small
+\caption{Random-noise control: validation results.}
+\begin{tabularx}{\textwidth}{rrrrr}
+\toprule
+\textbf{Seed} & \textbf{Base AP} & \textbf{Noise AP} & \textbf{Delta AP} & \textbf{Noise perm. drop} \\
+\midrule
+101 & 0.664222 & 0.664960 & 0.000738 & -0.000397 \\
+202 & 0.664222 & 0.666191 & 0.001969 & 0.000030 \\
+303 & 0.664222 & 0.665698 & 0.001476 & -0.000029 \\
+404 & 0.664222 & 0.664586 & 0.000364 & -0.000209 \\
+505 & 0.664222 & 0.665529 & 0.001307 & 0.000524 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{False-negative investigation}\label{false-negative-investigation}
+
+The frozen model has 1,686 false negatives among 2,715 actual validation positives. Of these, 948 receive scores below 0.30 and 348 lie between 0.40 and 0.50. Misses therefore extend beyond near-threshold cases. Compared with detected purchasers, missed purchasers have median recency 101.58 rather than 19.46 days, median frequency 3 rather than 13, and median gross monetary value GBP 981.63 rather than GBP 4,833.74. This aligns with the permutation ranking, without establishing causal effects.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/stacking_false_negative_score_bands.png}
+\caption{Score bands of missed validation positives.}\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/stacking_false_negative_profiles.png}
+\caption{Historical behavioral profiles of missed and correctly identified positives.}\end{figure}
+
+\section{Threshold sensitivity}\label{threshold-sensitivity}
+
+All eleven threshold scenarios are retrospective validation-only diagnostics. At 0.30, recall rises to 65.08\% and precision falls to 56.98\%; false negatives decrease by 738 while false positives increase by 977 relative to 0.50. F1 reaches 0.607634 at 0.30 among the recorded scenarios, higher than the frozen F1. This illustrates operational flexibility, not an authorized change to the final classifier. The held-out evaluation remains at 0.50.
+
+\begin{table}[H]
+\centering\small
+\caption{All recorded threshold scenarios (validation only).}
+\begin{tabularx}{\textwidth}{rrrrrrrr}
+\toprule
+\textbf{Threshold} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{TN} & \textbf{FP} & \textbf{FN} & \textbf{TP} \\
+\midrule
+0.2000 & 0.4199 & 0.8435 & 0.5607 & 3659 & 3164 & 425 & 2290 \\
+0.2500 & 0.5025 & 0.7319 & 0.5959 & 4856 & 1967 & 728 & 1987 \\
+0.3000 & 0.5698 & 0.6508 & 0.6076 & 5489 & 1334 & 948 & 1767 \\
+0.3500 & 0.6228 & 0.5790 & 0.6001 & 5871 & 952 & 1143 & 1572 \\
+0.4000 & 0.6639 & 0.5072 & 0.5751 & 6126 & 697 & 1338 & 1377 \\
+0.4500 & 0.7018 & 0.4413 & 0.5418 & 6314 & 509 & 1517 & 1198 \\
+0.5000 & 0.7424 & 0.3790 & 0.5018 & 6466 & 357 & 1686 & 1029 \\
+0.5500 & 0.7935 & 0.3227 & 0.4588 & 6595 & 228 & 1839 & 876 \\
+0.6000 & 0.8229 & 0.2755 & 0.4128 & 6662 & 161 & 1967 & 748 \\
+0.6500 & 0.8627 & 0.2291 & 0.3620 & 6724 & 99 & 2093 & 622 \\
+0.7000 & 0.9051 & 0.1827 & 0.3040 & 6771 & 52 & 2219 & 496 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=.88\textwidth,height=.48\textheight,keepaspectratio]{figures/eda/stacking_threshold_sensitivity.png}
+\caption{Exploratory threshold sensitivity on validation.}\end{figure}
+
+\section{Post-selection experimental features}\label{post-selection-experimental-features}
+
+Three additional historical features were created separately: sample standard deviation of inter-order intervals (\texttt{std\_days\_between\_orders}, zero when fewer than two intervals); gross monetary value over \([t-90\text{ days},t)\) (\texttt{monetary\_90d}); and elapsed time since the first observed purchase (\texttt{customer\_tenure\_days}). Tenure is observed history, not necessarily true customer lifetime. There are 42,411 development snapshots (32,873 training and 9,538 validation), no embargo or test rows. Keys, original features, labels and partition assignments are verified unchanged. The original seven-feature CSV is not rewritten. The experimental CSV hash is \texttt{4d029b0f55da47e58fad5ce6b7274b3f688a571ecd0aa3c6dbb34a6f27d46d81}.
+
+The three new features have mean values 16.435 days, GBP 569.864 and 206.200 days respectively; 24,325 observations have zero interval variability and 16,942 have zero recent spending. Zero interval variability may indicate insufficient observations. Controlled comparisons use the same model families, partitions and seeds, changing only the feature set.
+
+\begin{table}[H]
+\centering\small
+\caption{Seven versus ten features; separately run validation experiment.}
+\begin{tabularx}{\textwidth}{XXrrrrr}
+\toprule
+\textbf{Model} & \textbf{Features} & \textbf{AP} & \textbf{ROC} & \textbf{Prec.} & \textbf{Recall} & \textbf{F1} \\
+\midrule
+Logistic Regression & original\_7 & 0.646751 & 0.795291 & 0.630783 & 0.522284 & 0.571429 \\
+Logistic Regression & experimental\_10 & 0.647984 & 0.795589 & 0.637273 & 0.516390 & 0.570498 \\
+Random Forest & original\_7 & 0.664522 & 0.795443 & 0.678515 & 0.478085 & 0.560933 \\
+Random Forest & experimental\_10 & 0.666717 & 0.793677 & 0.729020 & 0.419153 & 0.532273 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Single-feature additions and combined ablation.}
+\begin{tabularx}{\textwidth}{XXrrrr}
+\toprule
+\textbf{Model} & \textbf{Feature set} & \textbf{Count} & \textbf{AP} & \textbf{Delta AP} & \textbf{F1} \\
+\midrule
+Logistic Regression & original\_7 & 7 & 0.646751 & 0.000000 & 0.571429 \\
+Logistic Regression & plus\_interval\_variability & 8 & 0.648588 & 0.001836 & 0.569086 \\
+Logistic Regression & plus\_recent\_spending & 8 & 0.646140 & -0.000611 & 0.566810 \\
+Logistic Regression & plus\_customer\_tenure & 8 & 0.647101 & 0.000350 & 0.568511 \\
+Logistic Regression & experimental\_10 & 10 & 0.647984 & 0.001233 & 0.570498 \\
+Random Forest & original\_7 & 7 & 0.664522 & 0.000000 & 0.560933 \\
+Random Forest & plus\_interval\_variability & 8 & 0.670783 & 0.006261 & 0.563206 \\
+Random Forest & plus\_recent\_spending & 8 & 0.666561 & 0.002039 & 0.561866 \\
+Random Forest & plus\_customer\_tenure & 8 & 0.662790 & -0.001732 & 0.549308 \\
+Random Forest & experimental\_10 & 10 & 0.666717 & 0.002195 & 0.532273 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The RF interval-variability addition achieves validation AP 0.670783 compared with 0.664522 for its matched seven-feature run. The ten-feature RF yields AP 0.666717 but F1 decreases from 0.560933 to 0.532273. LR improvements are smaller. The matched exploratory RF baseline is 0.664522, not the earlier leaderboard RF baseline 0.664222; the experiments are reported separately rather than silently reconciling distinct recorded values. The interval-variability result is promising but post-selection, not a replacement for frozen Stacking. A new prospective holdout would be necessary for confirmatory comparison.
+
+\par\medskip{\footnotesize\color{BPsubtle}\textbf{Project evidence:} \path{docs/experiments/phase7b-temporal-robustness-error-analysis.md};\par\noindent \path{docs/experiments/random-noise-negative-control.md};\par\noindent \path{docs/experiments/stacking-false-negative-analysis.md};\par\noindent \path{docs/experiments/experimental-feature-engineering.md}.}\par

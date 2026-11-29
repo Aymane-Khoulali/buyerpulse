@@ -1,0 +1,183 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{lmodern,microtype,amsmath,amssymb,graphicx,booktabs,tabularx,array,xcolor,enumitem,geometry,fancyhdr}
+\geometry{left=1.85cm,right=1.85cm,top=1.6cm,bottom=1.75cm}
+\definecolor{navy}{HTML}{172A4C}\definecolor{purple}{HTML}{7057BC}\definecolor{cream}{HTML}{F7F4ED}\definecolor{deep}{HTML}{162640}
+\usepackage[colorlinks=true,linkcolor=navy,urlcolor=purple]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{7pt}{4pt}\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\tabcolsep}{4pt}\setlength{\headheight}{14pt}
+\setlist{nosep,leftmargin=*}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\textcolor{purple}{BUYERPULSE / MACHINE LEARNING}}\fancyhead[R]{\small UIR / 2026--2027}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{.3pt}
+\newcommand{\topic}[1]{\vspace{3pt}\par\textbf{\color{navy}#1}\par}
+\newcommand{\thinrule}{\par\textcolor{purple}{\rule{\linewidth}{.6pt}}\par}
+\begin{document}
+\thispagestyle{plain}
+\noindent\colorbox{deep}{\begin{minipage}{.97\linewidth}\centering\vspace{.12cm}
+\includegraphics[width=.35\linewidth,height=1.1cm,keepaspectratio]{figures/uir_engineering.png}\hfill
+\includegraphics[width=.35\linewidth,height=1.1cm,keepaspectratio]{figures/uir_esin.png}\hfill
+\includegraphics[width=.20\linewidth,height=1.1cm,keepaspectratio]{figures/ticlab.png}\par\vspace{.12cm}\end{minipage}}
+\par\vspace{.25cm}
+{\color{purple}\small\bfseries FINAL ACADEMIC PROJECT REPORT}\par
+{\Huge\bfseries\color{navy} BuyerPulse}\par
+{\Large\bfseries Predicting Customer Repeat Purchases Using Machine Learning}\par
+{\small Aymane Khoulali and Ghizlane Chahid \quad | \quad Supervised by Dr. Youness Moukafih}\par
+{\small Universit\'e Internationale de Rabat --- Computer Engineering, Big Data and Artificial Intelligence --- 2026--2027}
+\thinrule
+\section{Task objective and dataset}
+\textbf{Objective.} Predict whether an existing customer will make at least one qualifying repeat purchase within 60 days of a monthly observation cutoff. This is binary classification, not churn labeling, lifetime value estimation, or causal marketing optimization. Ranking likely repeat purchasers supports prioritization; threshold-based decisions require a separate operating-point rationale.
+
+\textbf{Data.} UCI Online Retail II \cite{uci} contains historical UK-based online retail invoice lines from December 2009 to December 2011. The workbook comprises 1,067,371 lines across two sheets, with invoice, stock code, description, quantity, timestamp, unit price, customer identifier and country. A row is an invoice line, not an order. The raw audit records 243,007 missing customer IDs, 19,494 canceled invoice lines, 22,950 negative quantities, 6,202 zero prices and five negative prices. Categories overlap and cannot be summed as unique invalid rows.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{Xrr}\toprule
+\textbf{Processing stage} & \textbf{Count} & \textbf{Unit}\\\midrule
+Original workbook & 1,067,371 & lines\\
+After confirmed cross-year overlap removal & 1,044,848 & lines\\
+After qualifying purchase filtering & 791,014 & lines\\
+Aggregated qualifying purchases & 36,939 & events\\
+Historical modeling dataset (all partitions) & 77,165 & snapshots\\\bottomrule
+\end{tabularx}\end{center}
+\textbf{Exploratory findings.} UK transactions account for 91.94\% of raw lines; quantity and price distributions have extreme tails and accounting anomalies. The raw price median is GBP 2.10 versus mean GBP 4.65; positive prices remain strongly right-skewed. Preliminary customer frequency has median three; the most active 10\% account for 46.98\% of candidate customer-invoice associations. These full-history summaries motivate feature engineering but are not used directly as historical predictors.
+\begin{center}
+\includegraphics[width=.48\linewidth,height=4cm,keepaspectratio]{figures/eda/customer_purchase_frequency.png}\hfill
+\includegraphics[width=.48\linewidth,height=4cm,keepaspectratio]{figures/eda/monthly_activity_overlap_comparison.png}\par
+{\footnotesize Fig. 1. Exploratory purchase frequency and the effect of overlap correction on monthly volume.}
+\end{center}
+\clearpage
+\section{Preprocessing, target and feature construction}
+\topic{Cleaning decisions}
+The two worksheets share 22,523 matching lines in December 1--9, 2010, with identical record multiplicities. We retain the earlier sheet's copy and remove the redundant later copy. Exact duplicates within a worksheet are preserved because erroneous duplication has not been established. A qualifying line must have a present customer ID, nonblank invoice, no cancellation prefix C, positive quantity and price, and no normalized BANK CHARGES stock code. Missing descriptions alone do not invalidate a purchase. The policy removes 253,834 distinct invalid lines after overlap resolution. Of 100 bank-charge lines, 31 are newly excluded by that rule. Manual M entries remain provisionally included: excluding them diagnostically removes 221 snapshots and changes 23 shared positive labels to negative. The baseline policy is unchanged.
+
+\topic{Purchase events and temporal labeling}
+Purchase events are keyed by (Customer ID, Invoice). Value is the sum of quantity times price. The earliest timestamp represents the event; 64 groups with timestamp differences are accepted only within the same day and at most two minutes apart. The resulting gross qualifying purchase value is GBP 17,431,101.18; it is not net revenue after refunds.
+
+For eligible customer $c$ at cutoff $t$, historical predictors use only activity with timestamp strictly less than $t$. Define
+\[
+y_{c,t}=\mathbb I\{\exists\tau\in\mathcal P_c:t\leq\tau<t+60\text{ days}\}.
+\]
+The half-open future interval includes transactions exactly at the cutoff and excludes its endpoint. A label is generated only with a fully observable horizon. This implemented rule supersedes the early draft endpoint convention. Nineteen monthly cutoffs extend from April 2010 to October 2011.
+\topic{Seven numerical historical features}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{p{4.3cm}X}\toprule
+\textbf{Feature} & \textbf{Definition}\\\midrule
+Recency & Days since most recent qualifying purchase\\
+Frequency & Number of historical purchase events\\
+Monetary & Cumulative qualifying gross purchase value\\
+Average order value & Monetary divided by frequency\\
+Average days between orders & Mean consecutive interval; zero for one-event history\\
+Purchase frequency (30d) & Event count in $[t-30\text{ days},t)$\\
+Unique products & Distinct normalized historical StockCodes\\\bottomrule
+\end{tabularx}\end{center}
+Features and labels are joined on unique customer-date keys, yielding 77,165 observations and 11 columns, with zero missing values and zero duplicate keys. There are 25,531 positives and 51,634 negatives across all partitions. Zero interval values may indicate insufficient history. The documented training dataset is reproducible via the builder and its reference SHA-256 hash.
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+\textbf{Partition} & \textbf{Dates} & \textbf{Snapshots} & \textbf{Positive rate}\\\midrule
+Train & Apr 2010--Jan 2011 & 32,873 & 38.48\%\\
+Embargo & Feb--Mar, Jun--Jul 2011 & 18,924 & 26.54\%\\
+Validation & Apr--May 2011 & 9,538 & 28.47\%\\
+Test & Aug--Oct 2011 & 15,830 & 32.49\%\\\bottomrule
+\end{tabular}\end{center}
+Chronological splitting with embargo prevents earlier label horizons from reaching later modeling periods. Repeated customers across different dates are intentional; random row splitting would not reproduce this forecasting setting. Preprocessing fitted on training data is reused unchanged for validation and test.
+\clearpage
+\section{Models, hyperparameters and evaluation}
+\topic{Classical and ensemble classifiers}
+The project compares ten supervised model families. Logistic Regression and KNN use standardized features; Decision Tree uses Gini splits. LDA/QDA provide Gaussian discriminant baselines; Bagging and Random Forest reduce tree variance through aggregation; AdaBoost and XGBoost build sequential ensembles. Stacking combines LR, RF and XGBoost score outputs with a Logistic Regression meta-classifier \cite{rf,xgb,stack}.
+\begin{center}\footnotesize
+\begin{tabularx}{\linewidth}{p{3cm}X}\toprule
+\textbf{Family} & \textbf{Recorded search or configuration}\\\midrule
+Logistic Regression & C in \{0.1,1,10\}; StandardScaler; max\_iter=2000; best C=10\\
+KNN & k in \{5,15,31\}; uniform/distance weights; Euclidean; best k=31, distance\\
+Decision Tree & Depth in \{3,5,7\}; leaf in \{20,50\}; best depth=7, leaf=50\\
+LDA & StandardScaler, lsqr, automatic shrinkage\\
+QDA & StandardScaler, reg\_param=0.1\\
+Bagging & 200 trees; depth 8, min leaf 20; bootstrap\\
+Random Forest & 200 trees; depth 8, min leaf 20; sqrt feature sampling\\
+AdaBoost & 200 decision stumps; learning rate 0.1\\
+XGBoost & 200 trees; depth 4; learning rate 0.05; subsample/colsample 0.8; child weight 5; lambda 1\\
+Chronological Stacking & Original LR/RF/XGB baselines; 7 forward folds; meta LR max\_iter=2000\\\bottomrule
+\end{tabularx}\end{center}
+The controlled initial search evaluates 15 configurations (3 LR, 6 KNN, 6 tree), using validation AP. Remaining families use recorded baseline configurations. Random seeds and software versions are documented; the initial YAML is not a complete final model manifest.
+\topic{Chronological stacking}
+At each OOF prediction cutoff $t_m$, only earlier training examples whose labels have matured ($t_i+60\text{ days}\leq t_m$) fit base classifiers. Seven forward folds (July 2010--January 2011) generate 25,566 out-of-fold scores for meta-training. Base estimators are then refitted on the full original training set. The final score is
+\[
+\sigma(-2.519383+1.397028p_{LR}+2.781071p_{RF}+0.019095p_{XGB}),
+\]
+where $\sigma$ is the logistic sigmoid. The coefficients describe the fitted ensemble, not causal contributions. Validation does not fit either level.
+\topic{Evaluation protocol}
+Average Precision (AP) is the predefined selection metric: $AP=\sum_n(R_n-R_{n-1})P_n$. It evaluates ranking across thresholds; the validation prevalence of 0.2847 is an approximate random-ranking reference. ROC-AUC complements AP. Precision $TP/(TP+FP)$, recall $TP/(TP+FN)$ and F1 $2PR/(P+R)$ are evaluated at the fixed 0.50 threshold. AP is not generally the trapezoidal PR-AUC \cite{pr}. Comparison uses identical validation observations; held-out test is used only after the model freeze.
+\clearpage
+\section{Results, selection and complementary segmentation}
+\begin{center}\small
+\begin{tabular}{rlrrr}\toprule
+\textbf{Rank}&\textbf{Model}&\textbf{AP}&\textbf{ROC-AUC}&\textbf{F1}\\\midrule
+1&Chronological Stacking&0.667131&0.799138&0.501829\\
+2&Random Forest&0.664222&0.795183&0.566838\\
+3&XGBoost&0.664194&0.795470&0.550459\\
+4&AdaBoost&0.653275&0.792886&0.589266\\
+5&Bagging&0.651812&0.781328&0.545134\\
+6&Logistic Regression (tuned)&0.646762&0.795292&0.571429\\
+7&LDA&0.636540&0.790215&0.525470\\
+8&KNN (tuned)&0.630841&0.778841&0.563976\\
+9&Decision Tree (tuned)&0.625835&0.770011&0.527182\\
+10&QDA&0.623180&0.784948&0.495329\\\bottomrule
+\end{tabular}\par\footnotesize Table: unified validation leaderboard, ranked by AP.
+\end{center}
+\textbf{Selection.} Stacking leads both April (0.655628) and May (0.679064) validation AP. Paired customer-clustered bootstrap (1,000 repetitions, seed 42) gives Stacking--RF AP difference +0.002909, 95\% interval [+0.000064,+0.005591], and Stacking--XGB +0.002937, interval [-0.001487,+0.007251]. The gains are small and validation reuse limits inference. AdaBoost achieves the highest F1 at the reported threshold; Stacking is chosen for AP, not universal superiority. The seven features, original training partition and threshold 0.50 are frozen before test scoring (commit \texttt{591e135}).
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+\textbf{Frozen metric}&\textbf{Validation}&\textbf{Held-out test}\\\midrule
+AP&0.667131&0.689336\\
+ROC-AUC&0.799138&0.800397\\
+Precision&0.742424&0.778978\\
+Recall&0.379006&0.364573\\
+F1&0.501829&0.496689\\
+TN / FP&6,466 / 357&10,155 / 532\\
+FN / TP&1,686 / 1,029&3,268 / 1,875\\\bottomrule
+\end{tabular}\end{center}
+The final 15,830 held-out snapshots cover 5,438 customers; 5,143 positives and 10,687 negatives. Higher test prevalence (0.324889) complicates the AP increase; ROC-AUC remains stable. The model has strong selectivity but limited recall. The test result is reported unchanged and never used to select later experiments.
+\topic{Unsupervised extension}
+K-Means and GMM/EM use 4,342 unique customer profiles from 2011-01-01, train only, with log1p and StandardScaler. K-Means tests 2--6 clusters; 3 maximizes sampled silhouette (0.348898). GMM uses full covariance, reg\_covar $10^{-5}$, three initializations and 300 max iterations; all candidates converge, and six minimizes tested BIC (-51506.51) and AIC (-52877.37), not a proven global optimum. K-Means(3) versus GMM(3) yields ARI 0.786278 and 93.14\% matched broad assignments; versus GMM(6), ARI is 0.546062. Clusters distinguish inactive, occasional and frequent purchasers. These are exploratory behavioral segments, not repurchase probabilities or confirmed business categories.
+\clearpage
+\section{Diagnostics and exploratory improvements}
+\topic{Feature importance and negative control}
+Five validation permutations per feature show the largest AP drops for frequency (0.088584), recency (0.080808) and average purchase interval (0.024857). The lowest drop is average order value (0.000155). Correlated features share information; these values are not causal effects. A separate RF experiment adds independent standard-normal noise using five seeds. Despite its lack of intended signal, AP increases by 0.000364--0.001969 (mean 0.001171), with near-zero mean noise permutation importance. This provides empirical context for small gains, not a significance test.
+\begin{center}
+\includegraphics[width=.48\linewidth,height=4.1cm,keepaspectratio]{figures/eda/stacking_permutation_importance.png}\hfill
+\includegraphics[width=.48\linewidth,height=4.1cm,keepaspectratio]{figures/eda/stacking_threshold_sensitivity.png}\par
+{\footnotesize Fig. 2. Recorded validation permutation importance and threshold trade-offs.}
+\end{center}
+\topic{Error analysis and threshold trade-off}
+At threshold 0.50, Stacking misses 1,686 of 2,715 actual positives; 948 missed positives have scores below 0.30. Median recency is 101.58 days for misses versus 19.46 for detected positives; median frequency is 3 versus 13. Baseline monthly error analyses also show higher false-negative rates for older, sparse histories. A hypothetical threshold of 0.30 yields precision 0.569816, recall 0.650829, F1 0.607634, FN 948 and FP 1,334. This detects 738 additional positives but creates 977 additional false positives compared with 0.50. It is a retrospective validation scenario only; the frozen held-out threshold remains 0.50.
+\topic{Additional leakage-aware feature experiments}
+Three features are constructed from strictly historical events: sample standard deviation of purchase intervals (zero when fewer than two intervals), gross spending in the previous 90 days, and days since first observed purchase. The experimental dataset contains the same 32,873 train and 9,538 validation snapshots, excluding test and embargo. Original keys, predictors, labels and partitions are unchanged.
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+\textbf{Model}&\textbf{Original 7 AP}&\textbf{All 10 AP}&\textbf{Best addition AP}\\\midrule
+Logistic Regression&0.646751&0.647984&0.648588\\
+Random Forest&0.664522&0.666717&0.670783\\\bottomrule
+\end{tabular}\end{center}
+The best single addition for both models is interval variability. Ten-feature RF F1 drops from 0.560933 to 0.532273. The exploratory RF baseline differs slightly from the earlier leaderboard baseline, so comparisons use matched runs only. These results are post-selection and cannot replace the frozen model without a fresh prospective holdout.
+\clearpage
+\section{Software, limitations and future work}
+\topic{Reproducibility and system delivery}
+The public repository separates data handling, cleaning, historical features, temporal labels, model factories, stacking, evaluation and dedicated diagnostic scripts. The reference environment uses Python 3.12 with pinned dependencies in \texttt{requirements.txt}; project-level settings reside in \texttt{configs/config.yaml}. The raw workbook is obtained separately and stored under \texttt{data/raw/}. Generated customer-level datasets and raw data are excluded from Git. Build the original dataset using \texttt{python scripts/build\_training\_dataset.py}; run \texttt{python -m pytest -q} and launch the aggregate dashboard using \texttt{python -m streamlit run app/dashboard.py}. The dashboard milestone \texttt{cf59c0c} recorded 805 passing tests and eight manually verified pages. Automated UI tests directly check the Overview, eight registered navigation links, required assets and frozen validation counts; they do not establish automated end-to-end navigation coverage. The dashboard presents aggregate evidence, not live customer scoring. Independent saved-model inference and a single training entry point should be checked against the submission requirements; their execution was not verified from the supplied evidence package.
+\begin{center}
+\includegraphics[width=.73\linewidth,height=4.5cm,keepaspectratio]{figures/dashboard/overview_final.png}\par
+{\footnotesize Fig. 3. Development-stage dashboard before final sidebar and heading refinements.}
+\end{center}
+\topic{Limitations and future work}
+Historical data from one geographically concentrated retailer limit external validity. The positive-purchase cleaning policy does not estimate net revenue; manual entries and positive reversals remain interpretive issues. Repeated customer observations, only two validation months, and repeated validation comparisons limit statistical certainty. Test AP is prevalence-sensitive; probability calibration and causal business utility have not been established. At the frozen threshold, recall is limited. Future work should obtain independent recent temporal data, investigate calibration and cost-based thresholds, validate new features and cluster stability, and strengthen deployment governance. BuyerPulse demonstrates useful historical ranking and transparent engineering rather than claiming universal model superiority.
+\vspace{3pt}\textbf{Repository:} \url{https://github.com/Aymane-Khoulali/buyerpulse}. Detailed experiment records and figures are provided in the comprehensive report and repository evidence.
+\begin{thebibliography}{9}\footnotesize\setlength{\itemsep}{1pt}
+\bibitem{uci} D. Chen, Online Retail II, UCI Machine Learning Repository, 2019. doi:10.24432/C5CG6D.
+\bibitem{rf} L. Breiman, ``Random Forests,'' Machine Learning, 45, 5--32, 2001.
+\bibitem{xgb} T. Chen and C. Guestrin, ``XGBoost: A Scalable Tree Boosting System,'' KDD, 2016.
+\bibitem{stack} D. H. Wolpert, ``Stacked Generalization,'' Neural Networks, 5(2), 241--259, 1992.
+\bibitem{pr} T. Saito and M. Rehmsmeier, ``The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets,'' PLOS ONE, 10(3), 2015.
+\end{thebibliography}
+\end{document}

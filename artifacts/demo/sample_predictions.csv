@@ -1,0 +1,4 @@
+recency_days,frequency,monetary,average_order_value,avg_days_between_orders,purchase_frequency_30d,unique_products,repeat_purchase_probability,repeat_purchase_prediction
+5,12,2400,200,14,3,65,0.7603661558035909,1
+45,4,380,95,40,0,18,0.32460178894030384,0
+120,1,65,65,0,0,5,0.14157869189727634,0
