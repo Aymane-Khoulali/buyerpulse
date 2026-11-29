@@ -62,6 +62,7 @@ def main():
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
 
+    parser.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     args = parser.parse_args()
 
     if args.input.resolve() == args.output.resolve():
@@ -69,10 +70,10 @@ def main():
             "Input and output must be different files."
         )
 
-    model_path = MODEL_DIR / "buyerpulse_stacking.joblib"
+    model_path = args.model_dir / "buyerpulse_stacking.joblib"
 
     metadata = json.loads(
-        (MODEL_DIR / "metadata.json").read_text()
+        (args.model_dir / "metadata.json").read_text()
     )
 
     digest = hashlib.sha256(

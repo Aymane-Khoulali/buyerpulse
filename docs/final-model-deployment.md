@@ -28,9 +28,14 @@ historically fitted binary.
 
 ## Model export
 
-From the repository root:
+From the repository root, run the full workbook-to-model pipeline:
 
-    python -m scripts.export_final_model
+    python main.py
+
+This writes to the Git-ignored `models/` directory. To export directly from an
+already-built, checksum-matching local dataset:
+
+    python -m scripts.export_final_model --output-dir models
 
 Existing artifacts are protected against accidental
 overwrite unless --overwrite is explicitly supplied.
@@ -50,9 +55,12 @@ must not be used with untrusted files.
 
 ## Independent inference
 
-    python -m scripts.predict \
+    python test.py \
         --input artifacts/demo/sample_input.csv \
-        --output artifacts/demo/sample_predictions.csv
+        --output models/buyerpulse_demo_predictions.csv
+
+This defaults to the committed artifact. Supply `--model-dir models` to use a
+locally reconstructed model.
 
 Inference loads the fitted artifact without model training.
 

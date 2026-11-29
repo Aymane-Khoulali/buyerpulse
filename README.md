@@ -1,139 +1,89 @@
 # BuyerPulse
 
-**Customer Repurchase Prediction & Analytics**
+![BuyerPulse: 60-day repeat-purchase prediction. Institutional logos for UIR Engineering, ESIN, and TICLab.](docs/assets/buyerpulse-hero.png)
 
-BuyerPulse is an end-to-end machine learning project designed to predict whether an e-commerce customer will make another purchase within the next 60 days.
+**Aymane Khoulali and Ghizlane Chahid**<br>
+**Supervised by Dr. Youness Moukafih** · Université Internationale de Rabat · 2026–2027
 
-Developed as part of the 2026–2027 Machine Learning Integrated Project at Université Internationale de Rabat (UIR).
+BuyerPulse ranks existing retail customers by their likelihood of making a qualifying repeat purchase within 60 days. It uses only features available at each scoring date and evaluates the model on a later, held-out period.
 
-## Project Objectives
+[Six-page submission](reports/PDFs/Submission%20Report%20BP.pdf) · [Full report](reports/PDFs/Full%20Report%20BP.pdf) · [Quick start](#quick-start) · [Training](#reproduce-training-from-the-workbook) · [Model documentation](docs/final-model-deployment.md)
 
-- Clean and validate historical e-commerce transactions.
-- Transform transaction records into customer-level features.
-- Construct leakage-safe, time-aware 60-day repurchase labels.
-- Train and compare classification models.
-- Evaluate and interpret predictions.
-- Build an interactive customer analytics dashboard.
+## Results
 
-## Dataset
+Chronological Stacking led Average Precision (AP) among ten supervised model families on validation. The ensemble combines logistic regression, random forest, and XGBoost with a logistic regression meta-classifier.
 
-**UCI Online Retail II**
+| Metric | Validation | Held-out test |
+| --- | ---: | ---: |
+| Average Precision | 0.6671 | 0.6893 |
+| Positive prevalence (random ranking AP reference) | 28.47% | 32.49% |
+| ROC-AUC | 0.7991 | 0.8004 |
+| Precision at 0.50 | 74.24% | 77.90% |
+| Recall at 0.50 | 37.90% | 36.46% |
+| F1 at 0.50 | 0.5018 | 0.4967 |
 
-https://archive.ics.uci.edu/dataset/502/online+retail+ii
+The held-out test used 15,830 customer snapshots from August to October 2011. At the frozen threshold, the model found 1,875 of 5,143 actual positive snapshots. Its ranking can support prioritization, while the recall and age of the single-retailer data limit operational use. The [frozen evaluation record](docs/experiments/phase9-final-heldout-evaluation.md) documents the final protocol. The saved artifact reconstructs the frozen configuration using the original training partition.
 
-Contains over one million transaction-line records spanning December 2009 to December 2011.
+## Quick start
 
-Raw data files are not included in this repository.
-
-## Planned Machine Learning Approach
-
-**Task:** Binary classification
-
-**Target:** Repeat purchase within 60 days
-
-**Candidate models:**
-- Logistic Regression
-- K-Nearest Neighbors
-- Decision Tree
-
-**Features:**
-- Recency, Frequency, Monetary (RFM)
-- Purchasing behavior
-- Historical transaction patterns
-
-**Evaluation:** Chronological splitting, classification metrics, and leakage prevention.
-
-Final modeling decisions will be determined through experimentation.
-
-## Technology Stack
-
-- Python 3.12
-- Pandas and NumPy
-- Scikit-learn
-- Matplotlib and Seaborn
-- Plotly and Streamlit
-- Pytest
-- Git and GitHub
-
-## Getting Started
-
-Clone the repository:
-
-`git clone https://github.com/Aymane-Khoulali/buyerpulse.git`
-
-`cd buyerpulse`
-
-Create and activate a virtual environment:
-
-`python3.12 -m venv .venv`
-
-`source .venv/bin/activate`
-
-Install dependencies:
-
-`python -m pip install -r requirements.txt`
-
-A full development environment snapshot is provided in `requirements-lock.txt`.
-
-**Note:** The training pipeline and inference commands will be documented once implemented.
-
-## Repository Structure
-
-- `app/` — Interactive dashboard
-- `configs/` — Project configuration
-- `data/` — Raw and processed data (not tracked)
-- `docs/` — Methodology and documentation
-- `models/` — Saved trained models (not tracked)
-- `notebooks/` — Exploration and experiments
-- `reports/` — Figures and academic results
-- `src/` — Machine learning pipeline
-- `tests/` — Automated tests
-- `main.py` — Planned training entry point
-- `test.py` — Planned independent inference
-
-## Project Status
-
-**
-
-
-## Final Model Deployment and Academic Deliverables
-
-The frozen Chronological Stacking configuration can be
-reconstructed and exported with:
+Use Python 3.12. From a terminal:
 
 ```bash
-python -m scripts.export_final_model
+git clone https://github.com/Aymane-Khoulali/buyerpulse.git
+cd buyerpulse
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Independent inference requires no model retraining:
+Run standalone inference with the committed model and three synthetic profiles. No workbook or training run is needed.
 
 ```bash
-python -m scripts.predict \
-    --input artifacts/demo/sample_input.csv \
-    --output artifacts/demo/sample_predictions.csv
+python test.py --input artifacts/demo/sample_input.csv --output models/buyerpulse_demo_predictions.csv
 ```
 
-The exported model and its provenance metadata are available
-under `artifacts/models/`.
+The output adds a positive-class score and the prediction at threshold 0.50. The input columns are `recency_days`, `frequency`, `monetary`, `average_order_value`, `avg_days_between_orders`, `purchase_frequency_30d`, and `unique_products`. The sample rows are synthetic and demonstrate the software. Load only trusted Joblib artifacts. [Model provenance and expected sample results](docs/final-model-deployment.md)
 
-Full deployment documentation:
-[Final Model Deployment](docs/final-model-deployment.md).
-
-### Academic Reports
-
-- [Comprehensive Report](reports/PDFs/Full%20Report%20BP.pdf)
-- [Concise Submission](reports/PDFs/Submission%20Report%20BP.pdf)
-- [Editable LaTeX Source](report_final/)
-
-Compile the comprehensive report locally:
+Run the dashboard on aggregate project evidence:
 
 ```bash
-./report_final/compile.sh
+python -m streamlit run app/dashboard.py
 ```
 
-### Final Verification
+## Reproduce training from the workbook
 
-- 812 automated tests passing.
-- Model serialization round-trip verified.
-- Standalone inference verified.
-- Original frozen evaluation results preserved.
+1. Download [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) and save it as `data/raw/online_retail_II.xlsx`. The raw workbook and customer-level data stay local.
+2. For strict reconstruction, install the versions in `requirements-lock.txt` and use Python 3.12. The exporter checks the processed CSV against the frozen SHA-256 before fitting and stops if it differs.
+3. Run the training entry point from the repository root:
+
+```bash
+python main.py
+python test.py --model-dir models --input artifacts/demo/sample_input.csv --output models/buyerpulse_rebuilt_predictions.csv
+```
+
+The training command loads and cleans the workbook, builds the historical features and future labels, then fits the frozen configuration on the 32,873 training snapshots and saves the model and metadata under `models/`. It verifies that the saved model returns the same scores after reloading. Use `python main.py --help` for input and output options. Reconstruction does not rerun held-out scoring.
+
+## Run the full test suite
+
+Three data integrity tests require the generated experimental dataset. With the UCI workbook in place, run these commands on a fresh clone:
+
+```bash
+python -m scripts.build_training_dataset
+python -m scripts.build_experimental_dataset
+python -m pytest -q
+```
+
+If both processed datasets already exist, run pytest directly. The builders protect existing outputs. Dashboard and inference use the committed aggregates and model artifact, so they can run before these dataset builds.
+
+## Research and repository map
+
+| Path | Contents |
+| --- | --- |
+| [`src/`](src/) and [`scripts/`](scripts/) | Data preparation, learning, evaluation, diagnostics, export, and inference |
+| [`app/`](app/) | Eight-page Streamlit dashboard for aggregate results and exploratory validation scenarios |
+| [`docs/`](docs/) | Cleaning rules, cutoff conventions, model freeze, experiments, and reproducibility |
+| [`tests/`](tests/) and [`notebooks/`](notebooks/) | Automated checks and research notebooks |
+| [`artifacts/`](artifacts/) | Reconstructed model, provenance metadata, and synthetic examples |
+| [`report_final/`](report_final/) | LaTeX sources, research figures, and report build instructions |
+
+The research also covers K-Means and Gaussian Mixture Models, permutation importance, a random-noise negative control, false negatives, threshold sensitivity, and exploratory feature ablation. The final test configuration uses the original seven features and the frozen 0.50 threshold.
