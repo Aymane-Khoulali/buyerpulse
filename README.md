@@ -50,6 +50,13 @@ AP depends on prevalence, so interpret the difference between periods with that 
 
 [Cleaning policy](docs/cleaning-policy.md) · [Cleaning audit](docs/evidence/cleaning-audit-results.md) · [Model freeze](docs/experiments/phase9-final-model-freeze.md)
 
+
+### Dataset attribution
+
+Chen, D. (2012). [Online Retail II](https://doi.org/10.24432/C5CG6D) [Dataset]. UCI Machine Learning Repository. The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+BuyerPulse derives customer snapshots and aggregate results from the source workbook. Download the workbook separately from [UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii). The repository’s [MIT license](LICENSE) covers project code. The dataset and institutional logos have their own terms.
+
 ### What the experiments showed
 
 - **Supervised comparison.** Ten families covered distance-based models, linear and quadratic discriminant models, trees, bagging, boosting, and stacking. Stacking led validation AP at **0.6671** using logistic regression, Random Forest, and XGBoost as base learners. A logistic meta-model combined scores from seven chronological out-of-fold splits. Random Forest and XGBoost were close, and AdaBoost led F1 at 0.50. [Leaderboard](report_final/tables/unified_model_leaderboard.csv) · [Tuning search](docs/experiments/model-tuning.md)
