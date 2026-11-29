@@ -32,10 +32,13 @@ EXPECTED_SHA256 = (
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--output-dir", type=Path, default=MODEL_DIR)
+    parser.add_argument("--dataset", type=Path, default=DATASET)
     args = parser.parse_args()
+    output_dir = args.output_dir.resolve()
 
-    model_path = MODEL_DIR / "buyerpulse_stacking.joblib"
-    metadata_path = MODEL_DIR / "metadata.json"
+    model_path = output_dir / "buyerpulse_stacking.joblib"
+    metadata_path = output_dir / "metadata.json"
 
     if not args.overwrite and (
         model_path.exists() or metadata_path.exists()
@@ -44,14 +47,14 @@ def main():
             "Artifacts already exist. Use --overwrite explicitly."
         )
 
-    digest = hashlib.sha256(DATASET.read_bytes()).hexdigest()
+    digest = hashlib.sha256(args.dataset.read_bytes()).hexdigest()
 
     if digest != EXPECTED_SHA256:
         raise ValueError(
             "Dataset checksum differs from the frozen reference."
         )
 
-    dataset = pd.read_csv(DATASET)
+    dataset = pd.read_csv(args.dataset)
 
     train = dataset.loc[
         dataset[PARTITION_COLUMN].eq("train")
@@ -84,7 +87,7 @@ def main():
 
     model.fit(X, y, dates)
 
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     sample = X.head(100)
     original_scores = model.predict_proba(sample)
