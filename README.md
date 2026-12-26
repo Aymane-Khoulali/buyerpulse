@@ -1,22 +1,23 @@
 # BuyerPulse
 
-![BuyerPulse, predicting repeat purchases within 60 days. UIR Engineering, ESIN, and TICLab logos.](docs/assets/buyerpulse-hero.png)
+[![BuyerPulse — Predicting repeat purchases within 60 days. UIR Engineering, ESIN and TICLab.](docs/assets/buyerpulse-hero.png)](reports/BuyerPulse.pdf)
 
-**Machine Learning Project · Université Internationale de Rabat · 2026–2027**
+**Which existing customers will buy again in the next 60 days?** BuyerPulse uses purchase history to rank likely repeat buyers. We turned over a million invoice lines into monthly customer snapshots and compared ten models. The Streamlit dashboard shows which buyers the model missed and how many false alarms it would take to reach more of them.
 
-**Aymane Khoulali & Ghizlane Chahid** · Supervised by **Dr. Youness Moukafih**
+[View the 12 slides](reports/BuyerPulse.pdf) · [Read the six-page report](reports/PDFs/Submission%20Report%20BP.pdf) · [Try the demo](#quick-start) · [Explore the dashboard](#research-dashboard) · [Reproduce training](#reproduce-training)
 
-BuyerPulse ranks existing retail customers by how likely they are to make another qualifying purchase in the next 60 days. It turns invoice lines into customer histories, compares ten model families, and explains both the stability of the ranking and the buyers the final model misses.
-
-[Results](#held-out-results) · [Research pipeline](#research-pipeline) · [Dashboard](#research-dashboard) · [Quick start](#quick-start) · [Reproduce training](#reproduce-training) · [Reports](#reports-and-repository-map)
+**Aymane Khoulali & Ghizlane Chahid** · Supervised by **Dr. Youness Moukafih**<br>
+Université Internationale de Rabat · Machine Learning Project · 2026–2027
 
 ## Held-out results
 
-| **0.6893** | **0.8004** | **77.90%** | **36.46%** |
-| :---: | :---: | :---: | :---: |
-| Average Precision | ROC-AUC | Precision at 0.50 | Recall at 0.50 |
+At a score threshold of **0.50**, about **78 of every 100 flagged cases** led to a repeat purchase. But the model caught only **36 of every 100 actual repeat cases**. A retailer with a small contact budget might value that shortlist. A team trying to reach most returning buyers would miss too many.
 
-Chronological Stacking achieved **0.6893 AP** on **15,830 snapshots from 5,438 customers** in August–October 2011. Positive prevalence, the random-ranking AP reference, was **0.3249**. At the frozen threshold of 0.50, the model identified **1,875 of 5,143** actual positive snapshots and missed **3,268**. The ranking can support a shortlist. A campaign that needs higher coverage would need to evaluate a different threshold on fresh data.
+| Average precision | ROC-AUC | Precision at 0.50 | Recall at 0.50 |
+| :---: | :---: | :---: | :---: |
+| **0.6893** | **0.8004** | **77.90%** | **36.46%** |
+
+The test covers **15,830 monthly snapshots from 5,438 customers** in August–October 2011. A customer can appear in multiple months. The positive share was 32.49%, the reference for a random ranking. Of 2,407 flags, 1,875 were correct. Another 3,268 positive cases went unflagged.
 
 <details>
 <summary><strong>Validation comparison and test confusion matrix</strong></summary>
@@ -39,69 +40,79 @@ AP depends on prevalence, so interpret the difference between periods with that 
 
 </details>
 
-## Research pipeline
-
-| Stage | What BuyerPulse does |
-| --- | --- |
-| **Clean** | Starts from **1,067,371** [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) invoice lines. Removes **22,523** verified overlap lines across worksheets and applies paid-purchase rules, leaving **791,014** qualifying lines. |
-| **Build customer snapshots** | Groups paid lines into **36,939** purchase events and builds **77,165** customer-date snapshots across 19 monthly cutoffs. Seven features describe recency, frequency, gross spend, average order value, average purchase interval, activity in the past 30 days, and product diversity. |
-| **Label in time** | Uses purchases strictly before the cutoff for features. The positive label requires a qualifying purchase from the cutoff to just before 60 days later. Every included label receives a complete observation window. |
-| **Compare and freeze** | Fits models on April 2010–January 2011, selects by AP on April–May 2011, and holds out August–October 2011. Two embargo periods allow earlier outcomes to mature before the next partition. |
-
-[Cleaning policy](docs/cleaning-policy.md) · [Cleaning audit](docs/evidence/cleaning-audit-results.md) · [Model freeze](docs/experiments/phase9-final-model-freeze.md)
-
-
-### Dataset attribution
-
-Chen, D. (2012). [Online Retail II](https://doi.org/10.24432/C5CG6D) [Dataset]. UCI Machine Learning Repository. The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-
-BuyerPulse derives customer snapshots and aggregate results from the source workbook. Download the workbook separately from [UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii). The repository’s [MIT license](LICENSE) covers project code. The dataset and institutional logos have their own terms.
-
-### What the experiments showed
-
-- **Supervised comparison.** Ten families covered distance-based models, linear and quadratic discriminant models, trees, bagging, boosting, and stacking. Stacking led validation AP at **0.6671** using logistic regression, Random Forest, and XGBoost as base learners. A logistic meta-model combined scores from seven chronological out-of-fold splits. Random Forest and XGBoost were close, and AdaBoost led F1 at 0.50. [Leaderboard](report_final/tables/unified_model_leaderboard.csv) · [Tuning search](docs/experiments/model-tuning.md)
-- **Customer segmentation.** K-Means and Gaussian Mixture Models found three broadly similar behavioral segments. Six Gaussian components scored best on AIC and BIC within the tested range, with one small group of 67 customers. [Segmentation comparison](docs/experiments/kmeans-gmm-comparison.md)
-- **Explainability and errors.** Permuting purchase frequency and recency caused the largest validation AP drops. A five-seed noise control showed that small apparent AP gains can arise without meaningful new signal. Interval variability improved matched Random Forest validation AP, making it a candidate for follow-up on fresh data. [Permutation importance](report_final/figures/eda/stacking_permutation_importance.png) · [Noise control](docs/experiments/random-noise-negative-control.md) · [Feature ablation](docs/experiments/experimental-feature-engineering.md)
-- **Threshold tradeoff.** On validation, moving from 0.50 to 0.30 found 738 additional positive snapshots and produced 977 additional false positives. The held-out evaluation used the frozen 0.50 threshold. [Validation thresholds](report_final/tables/stacking_validation_threshold_scenarios.csv)
-
-The data come from one historical retailer. Performance on current customers, probability calibration, and the cost of false positives and false negatives would need to be measured before deployment.
-
 ## Research dashboard
 
-![BuyerPulse dashboard showing aggregate model performance and classification metrics](report_final/figures/dashboard/overview_final.png)
+[![BuyerPulse Overview showing validation AP, precision, recall and classification outcomes](report_final/figures/dashboard/overview_final.png)](app/dashboard.py)
 
-The eight-page Streamlit dashboard lets you inspect the data, compare models by AP, ROC-AUC, or F1, and explore validation threshold scenarios. The dashboard displays aggregate evidence. For scoring new feature rows, use standalone inference below.
+The eight-page Streamlit app reads saved aggregate results. **Overview shows validation AP of 0.6671.** The later held-out test produced the 0.6893 above.
+
+| Open this page | Try this |
+| --- | --- |
+| **Model Leaderboard** | Switch from Average Precision to F1. Stacking leads the ranking metric, while AdaBoost leads F1 at 0.50. |
+| **Error Investigation** | Select **Threshold sensitivity**. Move from 0.50 to 0.30 and compare the four figures below the slider. The upper summary stays at 0.50. |
+| **Explainability** | Compare the effect of shuffling purchase frequency with the effect of shuffling average order value. |
+
+On validation, lowering the threshold recovered **738** positive cases and added **977** false alarms. The slider changes the displayed scenario. The saved model still uses 0.50. [See all 11 scenarios](reports/tables/stacking_validation_threshold_scenarios.csv)
 
 ## Quick start
 
-Use Python 3.12. From the repository root:
+The dashboard and scoring demo both run locally with the files in this repository. You can skip the original workbook and model training for both.
+
+Use Python 3.12. On macOS or Linux, run these commands in a terminal.
 
 ```bash
+git clone https://github.com/Aymane-Khoulali/buyerpulse.git
+cd buyerpulse
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-**Open the dashboard** using the committed aggregate results:
-
-```bash
-python -m streamlit run app/dashboard.py
-```
-
-**Score three synthetic profiles** using the committed model. This command works without the workbook or a training run:
+**Score three synthetic profiles** with the saved model.
 
 ```bash
 python test.py --input artifacts/demo/sample_input.csv \
   --output models/buyerpulse_demo_predictions.csv
 ```
 
-| Synthetic profile | Score (approx.) | Decision at 0.50 |
+| Profile | Score | Decision at 0.50 |
 | --- | ---: | --- |
 | Recent and frequent | 0.760 | Repeat purchase |
 | Occasional | 0.325 | No repeat purchase |
 | Inactive | 0.142 | No repeat purchase |
 
-The input CSV supplies the seven numeric features. The output adds the positive-class score and binary decision. These synthetic profiles demonstrate inference. Load only trusted Joblib artifacts. [Input schema and model provenance](docs/final-model-deployment.md)
+Compare the [seven input features](artifacts/demo/sample_input.csv) with the [expected output](artifacts/demo/sample_predictions.csv). The command adds a score and a binary decision. These example scores illustrate model behavior. Their calibration on a new population remains untested. Load only trusted Joblib files. [Model provenance](docs/final-model-deployment.md)
+
+**Launch the dashboard** and open the local URL printed in the terminal.
+
+```bash
+python -m streamlit run app/dashboard.py
+```
+
+## Research pipeline
+
+| Stage | Method |
+| --- | --- |
+| [Clean invoice lines](src/cleaning.py) | From 1,067,371 lines in UCI Online Retail II, remove 22,523 overlapping worksheet rows and apply the [paid-purchase rules](docs/cleaning-policy.md). This leaves 791,014 qualifying lines and 36,939 customer–invoice events. |
+| [Build snapshots](src/features.py) | At 19 monthly cutoffs, compute seven features from earlier purchases only. They cover recency, order count, gross spending, average order value, average order interval, orders in the last 30 days and product variety. |
+| [Define the outcome](src/target_labeling.py) | A positive snapshot has a purchase from the cutoff up to, but excluding, day 60. Require a complete outcome window. Across 77,165 snapshots, 18,924 fall in gaps between partitions so earlier labels have time to mature. |
+| [Train the stack](src/stacking.py) | Seven forward folds generate 25,566 out-of-fold rows. A logistic regression combines scores from logistic regression, Random Forest and XGBoost. Each fold trains only on earlier rows with known outcomes. |
+| [Evaluate once](docs/experiments/phase9-final-model-freeze.md) | Train on April 2010–January 2011, select by validation AP in April–May 2011, then freeze the seven features, model and threshold before testing on August–October 2011. |
+
+### What the experiments showed
+
+- **The lead was small.** Stacking beat Random Forest by 0.0029 validation AP. The 95% bootstrap interval for the AP difference with XGBoost included zero. A simpler model remains a reasonable alternative. [Model comparison](reports/tables/unified_model_leaderboard.csv) · [Uncertainty analysis](docs/experiments/phase9-finalist-selection-evidence.md)
+- **The model missed less frequent buyers.** Missed positives had a median of three earlier orders versus thirteen for positives the model caught. Shuffling order count or recency caused the largest AP losses. [Error profiles](reports/tables/stacking_false_negative_profiles.csv) · [Feature importance](reports/figures/eda/stacking_permutation_importance.png)
+- **New features need fresh evidence.** Order interval variability improved a separate Random Forest experiment. A five-seed noise control also produced small gains. We kept the original seven features. [Noise control](docs/experiments/random-noise-negative-control.md) · [Feature comparison](docs/experiments/experimental-feature-engineering.md)
+- **Customer segments were exploratory.** K-Means favored three groups by sampled silhouette. A Gaussian mixture favored six components by AIC and BIC. Neither supplied inputs to the classifier. [Clustering study](docs/experiments/kmeans-gmm-comparison.md)
+
+The study covers one historical retailer. A new rollout would need recent data and a contact budget. Measuring whether outreach causes additional purchases would require a controlled campaign.
+
+**Run the dashboard and inference tests** without downloading customer data. Use a second terminal with the same virtual environment active, or stop Streamlit first.
+
+```bash
+python -m pytest -q tests/test_dashboard.py tests/test_inference.py tests/test_demo_predictions.py
+```
 
 ## Reproduce training
 
@@ -120,7 +131,7 @@ Training verifies the processed dataset checksum, fits on the **32,873 original 
 <details>
 <summary><strong>Run all tests from a fresh checkout</strong></summary>
 
-Three data integrity tests need the generated experimental dataset. With the original workbook in place and the Python environment activated:
+Four tests require local data files. Three use the experimental dataset and one checks the original training dataset. With the original workbook in place and the Python environment activated:
 
 ```bash
 python -m scripts.build_training_dataset
@@ -134,7 +145,7 @@ If both processed datasets already exist, run pytest directly. The builders prot
 
 ## Reports and repository map
 
-**[Six-page submission](reports/PDFs/Submission%20Report%20BP.pdf)** · **[Comprehensive report](reports/PDFs/Full%20Report%20BP.pdf)** · **[LaTeX source](report_final/)**
+**[Presentation](reports/BuyerPulse.pdf)** · **[Six-page submission](reports/PDFs/Submission%20Report%20BP.pdf)** · **[Comprehensive report](reports/PDFs/Full%20Report%20BP.pdf)** · **[LaTeX source](report_final/)**
 
 | Path | What’s there |
 | --- | --- |
@@ -144,3 +155,9 @@ If both processed datasets already exist, run pytest directly. The builders prot
 | [`artifacts/`](artifacts/) | Reconstructed model, provenance metadata, and synthetic sample files |
 | [`notebooks/`](notebooks/) and [`tests/`](tests/) | Research notebooks and automated checks |
 | [`report_final/`](report_final/) | Report source, figures, and research tables |
+
+## Dataset and license
+
+Chen, D. (2012). [Online Retail II](https://doi.org/10.24432/C5CG6D) [Dataset]. UCI Machine Learning Repository. The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+BuyerPulse derives customer snapshots and aggregate results from the source workbook. Download the workbook separately from [UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii). The repository’s [MIT license](LICENSE) covers project code. The dataset and institutional logos have their own terms.
