@@ -1,6 +1,6 @@
 # BuyerPulse
 
-[![BuyerPulse — Predicting repeat purchases within 60 days. UIR Engineering, ESIN and TICLab.](docs/assets/buyerpulse-hero.png)](reports/BuyerPulse.pdf)
+[![BuyerPulse — Predicting repeat purchases within 60 days. UIR Engineering, ESIN and TICLab.](docs/assets/buyerpulse-thumbnail.png)](reports/BuyerPulse.pdf)
 
 **Which existing customers will buy again in the next 60 days?** BuyerPulse uses purchase history to rank likely repeat buyers. We turned over a million invoice lines into monthly customer snapshots and compared ten models. The Streamlit dashboard shows which buyers the model missed and how many false alarms it would take to reach more of them.
 
